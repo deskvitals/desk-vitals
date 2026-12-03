@@ -4,8 +4,8 @@
   "StyleDigital": "Digital",
   "StyleAnalog": "Analoges Zifferblatt",
   "Display": "Anzeige",
-  "ShowSeconds": "Sekunden anzeigen",
+  "ShowSeconds": "Sekunden",
   "Use24Hour": "24-Stunden-Format",
-  "ShowDate": "Datum anzeigen",
-  "ShowTitle": "Titel anzeigen"
+  "ShowDate": "Datum",
+  "ShowTitle": "Titel"
 }

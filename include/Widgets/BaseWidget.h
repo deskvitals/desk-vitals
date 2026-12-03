@@ -148,7 +148,10 @@ protected:
         float borderWidth = 1.0f) const;
     // 在指定坐标平铺绘制组件自带的 DrawMenuIcon 矢量图标（用于卡片标题栏等位置）
     bool DrawHeaderIcon(Gdiplus::Graphics& g, float x, float y, float sizePx) const;
-    // 允许子类自定义行内重命名编辑框相对于窗口矩形 (widgetRect) 的屏幕坐标区域；返回 true 时使用 outRect
+    // 允许子类声明行内重命名标题文本锚点（客户区像素坐标：左边界与垂直中心）
+    void SetInlineRenameTarget(float textLeftX, float textCenterY, float rightReservePx = 10.0f);
+    void ClearInlineRenameTarget();
+    // 允许子类完全自定义行内重命名编辑框相对于窗口矩形 (widgetRect) 的屏幕坐标区域；返回 true 时使用 outRect
     virtual bool GetRenamePopupAnchorRect(const RECT& widgetRect, int defaultBoxW, int defaultBoxH, RECT& outRect) const {
         (void)widgetRect; (void)defaultBoxW; (void)defaultBoxH; (void)outRect;
         return false;

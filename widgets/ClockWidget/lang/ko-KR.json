@@ -4,8 +4,8 @@
   "StyleDigital": "디지털 시계",
   "StyleAnalog": "아날로그 다이얼",
   "Display": "표시",
-  "ShowSeconds": "초 표시",
+  "ShowSeconds": "초",
   "Use24Hour": "24시간제",
-  "ShowDate": "날짜 표시",
-  "ShowTitle": "제목 표시"
+  "ShowDate": "날짜",
+  "ShowTitle": "제목"
 }

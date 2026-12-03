@@ -4,8 +4,8 @@
   "StyleDigital": "Digital",
   "StyleAnalog": "Esfera analógica",
   "Display": "Mostrar",
-  "ShowSeconds": "Mostrar segundos",
+  "ShowSeconds": "Segundos",
   "Use24Hour": "Formato de 24 horas",
-  "ShowDate": "Mostrar fecha",
-  "ShowTitle": "Mostrar título"
+  "ShowDate": "Fecha",
+  "ShowTitle": "Título"
 }

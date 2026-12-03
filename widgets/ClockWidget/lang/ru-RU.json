@@ -4,8 +4,8 @@
   "StyleDigital": "Цифровые",
   "StyleAnalog": "Аналоговый циферблат",
   "Display": "Отображение",
-  "ShowSeconds": "Показывать секунды",
+  "ShowSeconds": "Секунды",
   "Use24Hour": "24-часовой формат",
-  "ShowDate": "Показывать дату",
-  "ShowTitle": "Показывать заголовок"
+  "ShowDate": "Дата",
+  "ShowTitle": "Заголовок"
 }

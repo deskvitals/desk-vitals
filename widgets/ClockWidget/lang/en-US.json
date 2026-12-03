@@ -4,8 +4,8 @@
   "StyleDigital": "Digital",
   "StyleAnalog": "Analog Dial",
   "Display": "Display",
-  "ShowSeconds": "Show Seconds",
+  "ShowSeconds": "Seconds",
   "Use24Hour": "24-Hour Format",
-  "ShowDate": "Show Date",
-  "ShowTitle": "Show Title"
+  "ShowDate": "Date",
+  "ShowTitle": "Title"
 }
