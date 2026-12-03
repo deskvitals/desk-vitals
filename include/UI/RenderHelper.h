@@ -105,6 +105,15 @@ public:
     static void ClearFontCache();
     static void ReleaseSharedResources();
     static void SaveBitmapToPng(Gdiplus::Bitmap* bmp, const wchar_t* path);
+    // 在标题图标旁/角标位置绘制统一在线状态圆点（含暗色描边隔离环与在线微光）
+    static void DrawStatusBadgeDot(
+        Gdiplus::Graphics& g,
+        float x,
+        float y,
+        float size,
+        bool connected,
+        bool hasError,
+        Gdiplus::Color glowColor = Gdiplus::Color(60, 0, 230, 118));
     // 高负载阈值配色（<70% 正常色，70%~85% 预警橙，>=85% 高危红）与紧凑容量格式化（如 7.2/8G、1.8/4T）
     static Gdiplus::Color ResolveLoadColor(double pct, Gdiplus::Color normalColor, bool connected);
     static void SplitCapacityPair(double usedGb, double totalGb, double fallbackPct, std::wstring& outVal, std::wstring& outUnit);

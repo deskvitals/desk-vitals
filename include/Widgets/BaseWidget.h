@@ -146,6 +146,8 @@ protected:
         Gdiplus::Color bottomColor,
         Gdiplus::Color borderColor,
         float borderWidth = 1.0f) const;
+    // 在指定坐标平铺绘制组件自带的 DrawMenuIcon 矢量图标（用于卡片标题栏等位置）
+    bool DrawHeaderIcon(Gdiplus::Graphics& g, float x, float y, float sizePx) const;
 
     HWND m_hWnd = nullptr;
     IWidgetHost* m_host = nullptr;

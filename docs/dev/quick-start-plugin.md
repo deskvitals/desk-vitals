@@ -89,9 +89,32 @@ public:
             }
         }
 
-        const float scale = GetScale() < 0.5f ? 1.0f : GetScale();
-        const int w = static_cast<int>(180.0f * scale);
-        const int h = static_cast<int>(40.0f * scale);
+        const float scale = (GetScale() < 0.5f) ? 1.0f : GetScale();
+        Gdiplus::Graphics& gM = m_canvas.GetMeasureGraphics();
+        const float uiScale = scale * Monitor::RenderHelper::GetDpiScale(gM);
+
+        const Gdiplus::Font* font = Monitor::RenderHelper::GetCachedFont(
+            L"Segoe UI", 9.0f * scale, Gdiplus::FontStyleBold);
+
+        wchar_t text[48]{};
+        if (!snap.hasData) {
+            swprintf_s(text, L"CPU -- | RAM --");
+        } else {
+            swprintf_s(text, L"CPU %.0f%% | RAM %.0f%%", snap.cpuPercent, snap.ramPercent);
+        }
+
+        Gdiplus::StringFormat sfMeasure(Gdiplus::StringFormat::GenericTypographic());
+        sfMeasure.SetFormatFlags(Gdiplus::StringFormatFlagsMeasureTrailingSpaces | Gdiplus::StringFormatFlagsNoWrap);
+        Gdiplus::RectF boundActual, boundStable;
+        gM.MeasureString(text, -1, font, Gdiplus::PointF(0, 0), &sfMeasure, &boundActual);
+        gM.MeasureString(L"CPU 99% | RAM 99%", -1, font, Gdiplus::PointF(0, 0), &sfMeasure, &boundStable);
+
+        const float padX = 12.0f * uiScale;
+        const float padY = 8.0f * uiScale;
+        const float contentW = (std::max)(boundActual.Width, boundStable.Width);
+        const float contentH = (std::max)(boundActual.Height, font->GetHeight(&gM));
+        const int w = static_cast<int>(std::ceil(contentW + padX * 2.0f));
+        const int h = static_cast<int>(std::ceil(contentH + padY * 2.0f));
 
         int renderW = 0, renderH = 0;
         Gdiplus::Graphics* g = BeginLayeredFrame(w, h, renderW, renderH);
@@ -99,28 +122,27 @@ public:
 
         DrawWidgetBackground(
             *g, Gdiplus::Rect(0, 0, renderW - 1, renderH - 1),
-            static_cast<int>(6 * scale),
-            Gdiplus::Color(255, 20, 24, 34),
+            static_cast<int>(std::lround(7.0f * uiScale)),
+            Gdiplus::Color(255, 22, 26, 36),
             Gdiplus::Color(255, 12, 16, 24),
-            Gdiplus::Color(220, 46, 58, 82));
+            Gdiplus::Color(220, 48, 60, 84));
 
-        const Gdiplus::Font* font = Monitor::RenderHelper::GetCachedFont(
-            L"Segoe UI", 9.0f * scale, Gdiplus::FontStyleBold);
         Gdiplus::SolidBrush brush(Gdiplus::Color(240, 245, 255));
-        wchar_t text[48];
-        if (!snap.hasData) {
-            swprintf_s(text, L"CPU - | RAM -");
-        } else {
-            swprintf_s(text, L"CPU %.0f%% | RAM %.0f%%", snap.cpuPercent, snap.ramPercent);
-        }
-        g->DrawString(text, -1, font, Gdiplus::PointF(12.0f * scale, 10.0f * scale), &brush);
+        Gdiplus::StringFormat sfCenter(Gdiplus::StringFormat::GenericTypographic());
+        sfCenter.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
+        sfCenter.SetAlignment(Gdiplus::StringAlignmentCenter);
+        sfCenter.SetLineAlignment(Gdiplus::StringAlignmentCenter);
+        g->DrawString(
+            text, -1, font,
+            Gdiplus::RectF(0.0f, 0.0f, static_cast<float>(renderW), static_cast<float>(renderH)),
+            &sfCenter, &brush);
 
         CommitLayeredFrame();
     }
 
 protected:
     InitialRect GetInitialRect(int screenW, int screenH) const override {
-        return InitialRect{ screenW - 220, screenH - 120, 180, 40 };
+        return InitialRect{ (std::max)(24, screenW - 220), (std::max)(24, screenH - 120), 176, 36 };
     }
 
     void OnSyncDatasetSubscriptions(Monitor::IDatasetManager& dm, const std::string& subscriberKey) override {
@@ -148,4 +170,5 @@ DECLARE_WIDGET_PLUGIN(MyWidget)
    ```
 2. **拷贝部署**：将生成的 `build/Release/widgets/MinimalWidget/` 目录完整复制至宿主 `DeskMonitor.exe` 同级的 `widgets/` 下。
 3. **验证日志与调试**：若插件未加载，可在托盘 **设置 -> 日志** 打开 `app.log` 检查 API 版本匹配情况或清单解析日志。
-4. **单元测试支持**：在 `widget_add_plugin(... TESTS MyWidgetTests.cpp)` 中可利用 `MONITOR_CONFIG_DIR` 环境变量创建隔离临时配置目录进行无界面测试。
+4. **多语言目录说明（`lang/*.json`）**：宿主加载插件时会自动以 `widget.json` 中的 `"id"` 作为命名空间前缀，因此插件语言包内直接平铺写法（如 `{ "Menu": "时钟", "Style": "样式" }`）即可，**无需**在外层再包一层 `"WidgetId": { ... }`。
+5. **单元测试支持**：在 `widget_add_plugin(... TESTS MyWidgetTests.cpp)` 中可利用 `MONITOR_CONFIG_DIR` 环境变量创建隔离临时配置目录进行无界面测试。

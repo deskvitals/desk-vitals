@@ -1,11 +1,9 @@
 {
-  "Clock": {
-    "Menu": "时钟",
-    "Style": "样式",
-    "StyleDigital": "数字时钟",
-    "StyleAnalog": "模拟表盘",
-    "ShowSeconds": "显示秒数",
-    "Use24Hour": "24 小时制",
-    "ShowDate": "显示日期"
-  }
+  "Menu": "时钟",
+  "Style": "样式",
+  "StyleDigital": "数字时钟",
+  "StyleAnalog": "模拟表盘",
+  "ShowSeconds": "显示秒数",
+  "Use24Hour": "24 小时制",
+  "ShowDate": "显示日期"
 }
