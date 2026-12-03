@@ -1,6 +1,6 @@
 # DeskMonitor
 
-> 极轻量原生 Win32 / C++20 桌面硬件、网络与远程服务器监控看板 —— 同时提供第三方原生插件开发套件（`WidgetSdk`）、官方使用与开发文档及 9 语种生态资源。
+> 极轻量原生 Win32 / C++20 桌面硬件、网络与远程服务器监控看板 —— 同时提供第三方原生插件开发套件（`WidgetSdk`）及官方双语使用与开发文档。
 
 [下载安装版 / 绿色版 (Releases)](https://github.com/halo-apps/desk-monitor/releases) · [问题反馈与建议 (Issues)](https://github.com/halo-apps/desk-monitor/issues) · [文档中心](./docs/index.md) · [插件开发入门](./docs/dev/quick-start-plugin.md)
 
@@ -11,10 +11,10 @@
 **本仓库是 `DeskMonitor` 对外公开的官方产品主页与开发者生态仓库**，承载：
 - **官方软件发布与反馈**：[Releases](https://github.com/halo-apps/desk-monitor/releases) 安装包/绿色版分发、客户端内置更新检测目标，以及 [Issues](https://github.com/halo-apps/desk-monitor/issues) 用户反馈与需求追踪；
 - **插件开发套件（`sdk/`，MIT）**：面向第三方 C++20 插件开发者的 `WidgetSdk` 公开头文件、`WidgetSdk.lib`、`WidgetPlugin.cmake` 与最小示例插件 `MinimalWidget`；
-- **文档与本地化生态（`docs/`、`lang/`、`schemas/`）**：官方用户指南、开发者文档、9 语种翻译资源与 JSON Schema（欢迎社区提交翻译校对与文档 PR）。
+- **文档中心（`docs/`）**：提供完整中文与 [English](./docs/en/index.md) 官方用户指南与插件开发文档（同步展示于官网 `/docs`）。
 
 > [!NOTE]
-> `DeskMonitor.exe` 桌面客户端主程序、本机采集器、五大内置挂件与授权模块在私有仓库维护；本公开仓库仅分发公共插件 SDK、示例、文档与语言包，**不包含闭源客户端及运行时内部源码**。
+> `DeskMonitor.exe` 桌面客户端主程序、本机采集器、五大内置挂件、多语言/Schema 资产与授权模块在私有仓库维护；本公开仓库仅分发公共插件 SDK、示例与文档，**不包含闭源客户端及运行时内部源码**。
 
 ---
 
@@ -57,10 +57,8 @@ desk-monitor/
 │   ├── cmake/WidgetPlugin.cmake
 │   └── examples/MinimalWidget/ # 最小可编译插件示例
 ├── docs/
-│   ├── guide/                  # 用户使用说明书（快速上手、内置组件、数据源、高级配置）
-│   └── dev/                    # 插件开发文档（架构契约、SDK 接口、声明式 JSON 图元规范）
-├── lang/                       # 9 语种界面基准资源包
-├── schemas/                    # 9 语种配置文件 JSON Schema
+│   ├── index.md                # 中文文档总入口（guide/ + dev/）
+│   └── en/                     # English Documentation（guide/ + dev/）
 └── LICENSE                     # MIT License（适用于本公开仓库内容）
 ```
 
