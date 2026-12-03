@@ -116,6 +116,20 @@ protected:
         cfg.SetBool("ShowTitle", m_showTitle);
     }
 
+    bool GetRenamePopupAnchorRect(const RECT& widgetRect, int defaultBoxW, int defaultBoxH, RECT& outRect) const override {
+        const int widgetW = static_cast<int>(widgetRect.right - widgetRect.left);
+        const int widgetH = static_cast<int>(widgetRect.bottom - widgetRect.top);
+        const int popupW = (std::max)(84, (std::min)(defaultBoxW, widgetW - 8));
+        const int centerY = (m_showTitle && m_titleCenterY > 0)
+            ? m_titleCenterY
+            : (std::max)(defaultBoxH / 2, widgetH - defaultBoxH / 2 - 2);
+        outRect.left = widgetRect.left + (widgetW - popupW) / 2;
+        outRect.top = widgetRect.top + centerY - (defaultBoxH / 2);
+        outRect.right = outRect.left + popupW;
+        outRect.bottom = outRect.top + defaultBoxH;
+        return true;
+    }
+
     void OnBuildCustomSubmenus(Monitor::MenuBuilder& menu) override {
         std::vector<Monitor::MenuNode> styleItems;
         styleItems.push_back(Monitor::MenuNode::Item(
@@ -131,32 +145,31 @@ protected:
             styleMenu->SetChildrenRadio();
         }
 
-        menu.AddItem("clock.seconds", Tr("ShowSeconds"), [this]() {
+        std::vector<Monitor::MenuNode> displayItems;
+        displayItems.push_back(Monitor::MenuNode::Item("clock.seconds", Tr("ShowSeconds"), [this]() {
             m_showSeconds = !m_showSeconds;
             SaveWidgetConfig();
             m_lastSecond = -1;
             Redraw();
-        }, m_showSeconds);
-
-        menu.AddItem("clock.title", Tr("ShowTitle"), [this]() {
+        }, m_showSeconds));
+        displayItems.push_back(Monitor::MenuNode::Item("clock.title", Tr("ShowTitle"), [this]() {
             m_showTitle = !m_showTitle;
             SaveWidgetConfig();
             Redraw();
-        }, m_showTitle);
-
+        }, m_showTitle));
         if (m_style == ClockStyle::Digital) {
-            menu.AddItem("clock.24h", Tr("Use24Hour"), [this]() {
+            displayItems.push_back(Monitor::MenuNode::Item("clock.24h", Tr("Use24Hour"), [this]() {
                 m_use24Hour = !m_use24Hour;
                 SaveWidgetConfig();
                 Redraw();
-            }, m_use24Hour);
-
-            menu.AddItem("clock.date", Tr("ShowDate"), [this]() {
+            }, m_use24Hour));
+            displayItems.push_back(Monitor::MenuNode::Item("clock.date", Tr("ShowDate"), [this]() {
                 m_showDate = !m_showDate;
                 SaveWidgetConfig();
                 Redraw();
-            }, m_showDate);
+            }, m_showDate));
         }
+        menu.AddSubmenu("clock.display", Tr("Display"), std::move(displayItems));
     }
 
 private:
@@ -167,6 +180,7 @@ private:
     bool m_showTitle = true;
     int m_lastMinute = -1;
     int m_lastSecond = -1;
+    int m_titleCenterY = 0;
 
     void SyncTickerState() {
         if (IsWindowShownAllowed()) {
@@ -290,11 +304,14 @@ private:
 
         if (m_showTitle) {
             curY += titleGap;
+            m_titleCenterY = static_cast<int>(std::lround(curY + titleH * 0.5f));
             Gdiplus::SolidBrush titleBrush(Gdiplus::Color(195, 165, 176, 198));
             g->DrawString(
                 titleText.c_str(), -1, titleFont,
                 Gdiplus::RectF(0.0f, curY, static_cast<float>(renderW), titleH),
                 &sfCenter, &titleBrush);
+        } else {
+            m_titleCenterY = 0;
         }
 
         CommitLayeredFrame();
@@ -405,6 +422,7 @@ private:
         if (m_showTitle) {
             const float pillX = (static_cast<float>(renderW) - pillW) * 0.5f;
             const float pillY = dialSide + titleGap;
+            m_titleCenterY = static_cast<int>(std::lround(pillY + pillH * 0.5f));
             if (bgAlpha > 0) {
                 const INT pX = static_cast<INT>(std::lround(pillX));
                 const INT pY = static_cast<INT>(std::lround(pillY));
@@ -427,6 +445,8 @@ private:
                 titleText.c_str(), -1, titleFont,
                 Gdiplus::RectF(pillX, pillY, pillW, pillH),
                 &sfCenter, &titleBrush);
+        } else {
+            m_titleCenterY = 0;
         }
 
         CommitLayeredFrame();
