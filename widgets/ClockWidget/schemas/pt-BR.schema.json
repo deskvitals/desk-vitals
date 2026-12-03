@@ -38,6 +38,24 @@
           "type": "boolean",
           "default": true,
           "description": "Define se o título do widget (incluindo nome personalizado) será exibido abaixo do relógio."
+        },
+        "TimeZone": {
+          "type": "string",
+          "default": "local",
+          "examples": [
+            "local",
+            "UTC",
+            "China Standard Time",
+            "Tokyo Standard Time",
+            "Eastern Standard Time",
+            "UTC+8"
+          ],
+          "description": "Configuração de fuso horário: \"local\" segue o fuso do sistema, ou informe um ID de fuso horário do Windows (ex.: \"China Standard Time\", \"Tokyo Standard Time\", \"Eastern Standard Time\" com horário de verão automático) ou deslocamento fixo (ex.: \"UTC\", \"UTC+8\", \"UTC-5\", \"UTC+5:30\")."
+        },
+        "ShowWeekday": {
+          "type": "boolean",
+          "default": true,
+          "description": "Se o dia da semana é exibido abaixo do relógio digital ou na metade inferior central do mostrador analógico."
         }
       }
     }

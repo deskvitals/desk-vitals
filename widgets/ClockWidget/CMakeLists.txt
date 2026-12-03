@@ -10,4 +10,5 @@ include("${WIDGET_SDK_DIR}/cmake/WidgetPlugin.cmake")
 
 widget_add_plugin(Clock ClockWidget
     SOURCES ClockWidget.cpp
+    EXTRA_LIBS advapi32
 )

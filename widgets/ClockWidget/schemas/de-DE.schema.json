@@ -38,6 +38,24 @@
           "type": "boolean",
           "default": true,
           "description": "Ob der Widget-Titel (einschließlich benutzerdefiniertem Namen) unter der Uhr angezeigt wird."
+        },
+        "TimeZone": {
+          "type": "string",
+          "default": "local",
+          "examples": [
+            "local",
+            "UTC",
+            "China Standard Time",
+            "Tokyo Standard Time",
+            "Eastern Standard Time",
+            "UTC+8"
+          ],
+          "description": "Zeitzonen-Einstellung: \"local\" folgt der Systemzeitzone, oder eine Windows-Zeitzonen-ID (z. B. \"China Standard Time\", \"Tokyo Standard Time\", \"Eastern Standard Time\" mit automatischer Sommerzeit) bzw. fester Offset (z. B. \"UTC\", \"UTC+8\", \"UTC-5\", \"UTC+5:30\")."
+        },
+        "ShowWeekday": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ob der Wochentag unter der Digitaluhr oder in der unteren Mitte des Analog-Zifferblatts angezeigt wird."
         }
       }
     }

@@ -38,6 +38,24 @@
           "type": "boolean",
           "default": true,
           "description": "Indica si se muestra el título del widget (incluido el nombre personalizado) debajo del reloj."
+        },
+        "TimeZone": {
+          "type": "string",
+          "default": "local",
+          "examples": [
+            "local",
+            "UTC",
+            "China Standard Time",
+            "Tokyo Standard Time",
+            "Eastern Standard Time",
+            "UTC+8"
+          ],
+          "description": "Configuración de zona horaria: \"local\" sigue la zona del sistema, o indica un ID de zona horaria de Windows (p. ej., \"China Standard Time\", \"Tokyo Standard Time\", \"Eastern Standard Time\" con horario de verano automático) o desplazamiento fijo (p. ej., \"UTC\", \"UTC+8\", \"UTC-5\", \"UTC+5:30\")."
+        },
+        "ShowWeekday": {
+          "type": "boolean",
+          "default": true,
+          "description": "Si se muestra el día de la semana debajo del reloj digital o en la mitad inferior central de la esfera analógica."
         }
       }
     }

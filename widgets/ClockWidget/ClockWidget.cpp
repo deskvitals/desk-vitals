@@ -2,8 +2,10 @@
 #include "Common/StringUtil.h"
 #include "Widgets/BaseWidget.h"
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 
 namespace {
 
@@ -11,6 +13,128 @@ enum class ClockStyle {
     Digital = 0,
     Analog = 1
 };
+
+struct TimeZonePreset {
+    const char* id;
+    const char* langKey;
+};
+
+constexpr TimeZonePreset kTimeZonePresets[] = {
+    { "local",                          "TzLocal" },
+    { "UTC",                            "TzUtc" },
+    { "Pacific Standard Time",          "TzLosAngeles" },
+    { "Eastern Standard Time",          "TzNewYork" },
+    { "E. South America Standard Time", "TzSaoPaulo" },
+    { "GMT Standard Time",              "TzLondon" },
+    { "W. Europe Standard Time",        "TzBerlin" },
+    { "Russian Standard Time",          "TzMoscow" },
+    { "Arabian Standard Time",          "TzDubai" },
+    { "India Standard Time",            "TzNewDelhi" },
+    { "SE Asia Standard Time",          "TzBangkok" },
+    { "China Standard Time",            "TzBeijing" },
+    { "Tokyo Standard Time",            "TzTokyo" },
+    { "Korea Standard Time",            "TzSeoul" },
+    { "AUS Eastern Standard Time",      "TzSydney" },
+    { "New Zealand Standard Time",      "TzAuckland" },
+};
+
+bool TryParseFixedUtcOffsetMinutes(const std::string& raw, int& outMinutes) {
+    if (raw.size() < 3) return false;
+    if (_strnicmp(raw.c_str(), "UTC", 3) != 0) return false;
+    if (raw.size() == 3) {
+        outMinutes = 0;
+        return true;
+    }
+    const char signChar = raw[3];
+    if (signChar != '+' && signChar != '-') return false;
+    const int sign = (signChar == '-') ? -1 : 1;
+    const std::string rest = raw.substr(4);
+    if (rest.empty()) return false;
+
+    int hours = 0;
+    int mins = 0;
+    const size_t colonPos = rest.find(':');
+    auto parseDigits = [](const std::string& s, int& outVal) -> bool {
+        if (s.empty() || s.size() > 2) return false;
+        int v = 0;
+        for (char c : s) {
+            if (!std::isdigit(static_cast<unsigned char>(c))) return false;
+            v = v * 10 + (c - '0');
+        }
+        outVal = v;
+        return true;
+    };
+
+    if (colonPos == std::string::npos) {
+        if (!parseDigits(rest, hours)) return false;
+    } else {
+        if (!parseDigits(rest.substr(0, colonPos), hours)) return false;
+        if (!parseDigits(rest.substr(colonPos + 1), mins)) return false;
+        if (mins >= 60) return false;
+    }
+    if (hours > 14 || (hours == 14 && mins > 0)) return false;
+    outMinutes = sign * (hours * 60 + mins);
+    return true;
+}
+
+bool TryFindWindowsTimeZone(const std::string& tzId, DYNAMIC_TIME_ZONE_INFORMATION& outDtzi) {
+    const std::wstring target = Monitor::StringUtil::Utf8ToWide(tzId);
+    if (target.empty()) return false;
+    DWORD idx = 0;
+    while (true) {
+        DYNAMIC_TIME_ZONE_INFORMATION dtzi{};
+        const DWORD rc = EnumDynamicTimeZoneInformation(idx++, &dtzi);
+        if (rc == ERROR_NO_MORE_ITEMS) break;
+        if (rc != ERROR_SUCCESS) continue;
+        if (_wcsicmp(dtzi.TimeZoneKeyName, target.c_str()) == 0) {
+            outDtzi = dtzi;
+            return true;
+        }
+    }
+    return false;
+}
+
+void ResolveClockSystemTime(const std::string& tzId, SYSTEMTIME& outSt) {
+    if (tzId.empty() || _stricmp(tzId.c_str(), "local") == 0) {
+        GetLocalTime(&outSt);
+        return;
+    }
+
+    SYSTEMTIME utc{};
+    GetSystemTime(&utc);
+
+    if (_stricmp(tzId.c_str(), "UTC") == 0) {
+        outSt = utc;
+        return;
+    }
+
+    DYNAMIC_TIME_ZONE_INFORMATION dtzi{};
+    if (TryFindWindowsTimeZone(tzId, dtzi) && SystemTimeToTzSpecificLocalTimeEx(&dtzi, &utc, &outSt)) {
+        return;
+    }
+
+    int offsetMinutes = 0;
+    if (TryParseFixedUtcOffsetMinutes(tzId, offsetMinutes)) {
+        FILETIME ft{};
+        if (SystemTimeToFileTime(&utc, &ft)) {
+            ULARGE_INTEGER uli{};
+            uli.LowPart = ft.dwLowDateTime;
+            uli.HighPart = ft.dwHighDateTime;
+            const int64_t ticks = static_cast<int64_t>(offsetMinutes) * 60LL * 10000000LL;
+            const int64_t adjusted = static_cast<int64_t>(uli.QuadPart) + ticks;
+            if (adjusted >= 0) {
+                uli.QuadPart = static_cast<ULONGLONG>(adjusted);
+                ft.dwLowDateTime = uli.LowPart;
+                ft.dwHighDateTime = uli.HighPart;
+                if (FileTimeToSystemTime(&ft, &outSt)) {
+                    return;
+                }
+            }
+        }
+    }
+
+    GetLocalTime(&outSt);
+}
 
 class ClockWidget : public Monitor::BaseWidget {
 public:
@@ -51,7 +175,9 @@ public:
         if (HasCustomLayout() && RenderCustomLayout()) return;
 
         SYSTEMTIME st{};
-        GetLocalTime(&st);
+        ResolveClockSystemTime(m_timeZone, st);
+        m_lastDay = st.wDay;
+        m_lastHour = st.wHour;
         m_lastMinute = st.wMinute;
         m_lastSecond = st.wSecond;
 
@@ -64,10 +190,11 @@ public:
 
 protected:
     InitialRect GetInitialRect(int screenW, int screenH) const override {
-        const int initW = (m_style == ClockStyle::Analog) ? 116 : (m_showSeconds ? 148 : 116);
+        const bool showSubRow = m_showDate || m_showWeekday;
+        const int initW = (m_style == ClockStyle::Analog) ? 116 : (m_showSeconds ? 156 : 124);
         const int initH = (m_style == ClockStyle::Analog)
             ? (m_showTitle ? 140 : 114)
-            : (36 + (m_showDate ? 18 : 0) + (m_showTitle ? 18 : 0));
+            : (36 + (showSubRow ? 18 : 0) + (m_showTitle ? 18 : 0));
         return InitialRect{ (std::max)(24, screenW - initW - 36), (std::max)(24, screenH / 5), initW, initH };
     }
 
@@ -81,6 +208,8 @@ protected:
     }
 
     void OnRefresh() override {
+        m_lastDay = -1;
+        m_lastHour = -1;
         m_lastMinute = -1;
         m_lastSecond = -1;
         SyncTickerState();
@@ -90,10 +219,10 @@ protected:
         (void)dtSec;
         if (ShouldSkipRender()) return;
         SYSTEMTIME st{};
-        GetLocalTime(&st);
+        ResolveClockSystemTime(m_timeZone, st);
         const bool timeChanged = m_showSeconds
-            ? (st.wSecond != m_lastSecond || st.wMinute != m_lastMinute)
-            : (st.wMinute != m_lastMinute);
+            ? (st.wSecond != m_lastSecond || st.wMinute != m_lastMinute || st.wHour != m_lastHour || st.wDay != m_lastDay)
+            : (st.wMinute != m_lastMinute || st.wHour != m_lastHour || st.wDay != m_lastDay);
         if (timeChanged) {
             Redraw();
         }
@@ -102,17 +231,22 @@ protected:
     void OnLoadCustomConfig(const Monitor::JsonConfig& cfg) override {
         const std::string styleStr = cfg.GetString("Style", "digital");
         m_style = (styleStr == "analog") ? ClockStyle::Analog : ClockStyle::Digital;
+        m_timeZone = cfg.GetString("TimeZone", "local");
+        if (m_timeZone.empty()) m_timeZone = "local";
         m_showSeconds = cfg.GetBool("ShowSeconds", true);
         m_use24Hour = cfg.GetBool("Use24Hour", true);
         m_showDate = cfg.GetBool("ShowDate", true);
+        m_showWeekday = cfg.GetBool("ShowWeekday", true);
         m_showTitle = cfg.GetBool("ShowTitle", true);
     }
 
     void OnSaveCustomConfig(Monitor::JsonConfig& cfg) const override {
         cfg.SetString("Style", (m_style == ClockStyle::Analog) ? "analog" : "digital");
+        cfg.SetString("TimeZone", m_timeZone);
         cfg.SetBool("ShowSeconds", m_showSeconds);
         cfg.SetBool("Use24Hour", m_use24Hour);
         cfg.SetBool("ShowDate", m_showDate);
+        cfg.SetBool("ShowWeekday", m_showWeekday);
         cfg.SetBool("ShowTitle", m_showTitle);
     }
 
@@ -152,6 +286,11 @@ protected:
             m_lastSecond = -1;
             Redraw();
         }, m_showSeconds));
+        displayItems.push_back(Monitor::MenuNode::Item("clock.weekday", Tr("ShowWeekday"), [this]() {
+            m_showWeekday = !m_showWeekday;
+            SaveWidgetConfig();
+            Redraw();
+        }, m_showWeekday));
         displayItems.push_back(Monitor::MenuNode::Item("clock.title", Tr("ShowTitle"), [this]() {
             m_showTitle = !m_showTitle;
             SaveWidgetConfig();
@@ -170,17 +309,53 @@ protected:
             }, m_showDate));
         }
         menu.AddSubmenu("clock.display", Tr("Display"), std::move(displayItems));
+
+        std::vector<Monitor::MenuNode> tzItems;
+        bool matchedPreset = false;
+        for (size_t i = 0; i < std::size(kTimeZonePresets); ++i) {
+            if (i == 1) {
+                tzItems.push_back(Monitor::MenuNode::Separator("clock.tz.sep"));
+            }
+            const std::string tzId = kTimeZonePresets[i].id;
+            const bool isSelected = (_stricmp(m_timeZone.c_str(), tzId.c_str()) == 0);
+            if (isSelected) matchedPreset = true;
+            tzItems.push_back(Monitor::MenuNode::Item(
+                "clock.tz." + std::to_string(i),
+                Tr(kTimeZonePresets[i].langKey),
+                [this, tzId]() { SetTimeZone(tzId); },
+                isSelected));
+        }
+        if (!matchedPreset && !m_timeZone.empty()) {
+            tzItems.push_back(Monitor::MenuNode::Separator("clock.tz.custom.sep"));
+            const std::string customId = m_timeZone;
+            tzItems.push_back(Monitor::MenuNode::Item(
+                "clock.tz.custom",
+                Monitor::StringUtil::Utf8ToWide(customId),
+                [this, customId]() { SetTimeZone(customId); },
+                true));
+        }
+        if (Monitor::MenuNode* tzMenu = menu.AddSubmenu("clock.timezone", Tr("TimeZone"), std::move(tzItems))) {
+            tzMenu->SetChildrenRadio();
+        }
     }
 
 private:
     ClockStyle m_style = ClockStyle::Digital;
+    std::string m_timeZone = "local";
     bool m_showSeconds = true;
     bool m_use24Hour = true;
     bool m_showDate = true;
+    bool m_showWeekday = true;
     bool m_showTitle = true;
+    int m_lastDay = -1;
+    int m_lastHour = -1;
     int m_lastMinute = -1;
     int m_lastSecond = -1;
     int m_titleCenterY = 0;
+
+    std::wstring GetWeekdayLabel(WORD dayOfWeek) const {
+        return Tr("Day" + std::to_string(dayOfWeek % 7));
+    }
 
     void SyncTickerState() {
         if (IsWindowShownAllowed()) {
@@ -194,6 +369,17 @@ private:
     void SetStyle(ClockStyle style) {
         if (m_style == style) return;
         m_style = style;
+        SaveWidgetConfig();
+        Redraw();
+    }
+
+    void SetTimeZone(const std::string& tzId) {
+        if (_stricmp(m_timeZone.c_str(), tzId.c_str()) == 0) return;
+        m_timeZone = tzId;
+        m_lastDay = -1;
+        m_lastHour = -1;
+        m_lastMinute = -1;
+        m_lastSecond = -1;
         SaveWidgetConfig();
         Redraw();
     }
@@ -232,16 +418,28 @@ private:
         float maxW = (std::max)(bTime.Width, bSampleTime.Width);
         const float timeH = (std::max)(bTime.Height, timeFont->GetHeight(&gM));
 
-        wchar_t dateBuf[48]{};
+        std::wstring subLine;
         const Gdiplus::Font* dateFont = Monitor::RenderHelper::GetCachedFont(
-            L"Segoe UI", 8.0f * scale, Gdiplus::FontStyleRegular);
-        float dateH = 0.0f;
-        if (m_showDate) {
-            GetDateFormatW(LOCALE_USER_DEFAULT, DATE_SHORTDATE, &st, nullptr, dateBuf, 48);
-            Gdiplus::RectF bDate;
-            gM.MeasureString(dateBuf, -1, dateFont, Gdiplus::PointF(0, 0), &sfMeasure, &bDate);
-            maxW = (std::max)(maxW, bDate.Width);
-            dateH = (std::max)(bDate.Height, dateFont->GetHeight(&gM));
+            L"Microsoft YaHei", 7.8f * scale, Gdiplus::FontStyleRegular);
+        float subH = 0.0f;
+        if (m_showDate || m_showWeekday) {
+            if (m_showDate) {
+                wchar_t dateBuf[48]{};
+                GetDateFormatW(LOCALE_USER_DEFAULT, DATE_SHORTDATE, &st, nullptr, dateBuf, 48);
+                subLine = dateBuf;
+            }
+            if (m_showWeekday) {
+                const std::wstring wk = GetWeekdayLabel(st.wDayOfWeek);
+                if (!subLine.empty()) {
+                    subLine += L" · " + wk;
+                } else {
+                    subLine = wk;
+                }
+            }
+            Gdiplus::RectF bSub;
+            gM.MeasureString(subLine.c_str(), -1, dateFont, Gdiplus::PointF(0, 0), &sfMeasure, &bSub);
+            maxW = (std::max)(maxW, bSub.Width);
+            subH = (std::max)(bSub.Height, dateFont->GetHeight(&gM));
         }
 
         std::wstring titleText;
@@ -256,12 +454,13 @@ private:
             titleH = (std::max)(bTitle.Height, titleFont->GetHeight(&gM));
         }
 
+        const bool hasSubLine = !subLine.empty();
         const float padX = 12.0f * uiScale;
         const float padY = 7.0f * uiScale;
         const float subGap = 2.0f * uiScale;
-        const float titleGap = m_showDate ? (2.5f * uiScale) : (3.0f * uiScale);
+        const float titleGap = hasSubLine ? (2.5f * uiScale) : (3.0f * uiScale);
         float contentH = timeH;
-        if (m_showDate) contentH += subGap + dateH;
+        if (hasSubLine) contentH += subGap + subH;
         if (m_showTitle) contentH += titleGap + titleH;
 
         const int targetW = static_cast<int>(std::ceil(maxW + padX * 2.0f));
@@ -292,14 +491,14 @@ private:
             &sfCenter, &timeBrush);
         curY += timeH;
 
-        if (m_showDate) {
+        if (hasSubLine) {
             curY += subGap;
             Gdiplus::SolidBrush dateBrush(Gdiplus::Color(215, 41, 182, 246));
             g->DrawString(
-                dateBuf, -1, dateFont,
-                Gdiplus::RectF(0.0f, curY, static_cast<float>(renderW), dateH),
+                subLine.c_str(), -1, dateFont,
+                Gdiplus::RectF(0.0f, curY, static_cast<float>(renderW), subH),
                 &sfCenter, &dateBrush);
-            curY += dateH;
+            curY += subH;
         }
 
         if (m_showTitle) {
@@ -385,6 +584,45 @@ private:
                 &tickPen,
                 cx + std::cos(ang) * rInner, cy + std::sin(ang) * rInner,
                 cx + std::cos(ang) * rOuter, cy + std::sin(ang) * rOuter);
+        }
+
+        // 表盘下半部分中间位置嵌入星期几指示（位于指针下方层）
+        if (m_showWeekday) {
+            const std::wstring wkText = GetWeekdayLabel(st.wDayOfWeek);
+            const Gdiplus::Font* wkFont = Monitor::RenderHelper::GetCachedFont(
+                L"Microsoft YaHei", 7.0f * scale, Gdiplus::FontStyleBold);
+            Gdiplus::StringFormat sfWk(Gdiplus::StringFormat::GenericTypographic());
+            sfWk.SetFormatFlags(Gdiplus::StringFormatFlagsMeasureTrailingSpaces | Gdiplus::StringFormatFlagsNoWrap);
+            Gdiplus::RectF bWk;
+            g->MeasureString(wkText.c_str(), -1, wkFont, Gdiplus::PointF(0, 0), &sfWk, &bWk);
+            const float wkH = (std::max)(bWk.Height, wkFont->GetHeight(g));
+            const float badgeW = bWk.Width + 9.0f * uiScale;
+            const float badgeH = wkH + 3.0f * uiScale;
+            const float badgeX = cx - badgeW * 0.5f;
+            const float badgeY = cy + radius * 0.44f - badgeH * 0.5f;
+
+            if (bgAlpha > 0) {
+                const INT bX = static_cast<INT>(std::lround(badgeX));
+                const INT bY = static_cast<INT>(std::lround(badgeY));
+                const INT bW = (std::max)(2, static_cast<INT>(std::lround(badgeW)));
+                const INT bH = (std::max)(2, static_cast<INT>(std::lround(badgeH)));
+                Gdiplus::GraphicsPath wkPath;
+                Monitor::RenderHelper::BuildRoundedRectanglePath(
+                    wkPath, Gdiplus::Rect(bX, bY, bW - 1, bH - 1), (std::max)(2, bH / 3));
+                const BYTE plateAlpha = static_cast<BYTE>((std::min)(185, static_cast<int>(bgAlpha)));
+                Gdiplus::SolidBrush wkBg(Gdiplus::Color(plateAlpha, 16, 22, 34));
+                g->FillPath(&wkBg, &wkPath);
+                Gdiplus::Pen wkBorder(Gdiplus::Color(static_cast<BYTE>((std::min)(110, static_cast<int>(rimAlpha))), 86, 110, 148), 1.0f);
+                g->DrawPath(&wkBorder, &wkPath);
+            }
+
+            sfWk.SetAlignment(Gdiplus::StringAlignmentCenter);
+            sfWk.SetLineAlignment(Gdiplus::StringAlignmentCenter);
+            Gdiplus::SolidBrush wkBrush(Gdiplus::Color(235, 138, 206, 248));
+            g->DrawString(
+                wkText.c_str(), -1, wkFont,
+                Gdiplus::RectF(badgeX, badgeY, badgeW, badgeH),
+                &sfWk, &wkBrush);
         }
 
         const float sec = m_showSeconds ? static_cast<float>(st.wSecond) : 0.0f;

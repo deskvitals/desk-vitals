@@ -38,6 +38,24 @@
           "type": "boolean",
           "default": true,
           "description": "Whether to show the widget title (including custom renamed title) below the clock."
+        },
+        "TimeZone": {
+          "type": "string",
+          "default": "local",
+          "examples": [
+            "local",
+            "UTC",
+            "China Standard Time",
+            "Tokyo Standard Time",
+            "Eastern Standard Time",
+            "UTC+8"
+          ],
+          "description": "Time zone setting: \"local\" follows the system time zone, or specify a Windows time zone ID (e.g. \"China Standard Time\", \"Tokyo Standard Time\", \"Eastern Standard Time\" with automatic DST) or fixed offset (e.g. \"UTC\", \"UTC+8\", \"UTC-5\", \"UTC+5:30\")."
+        },
+        "ShowWeekday": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to display the weekday below the digital clock or in the lower middle of the analog dial."
         }
       }
     }

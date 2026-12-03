@@ -38,6 +38,24 @@
           "type": "boolean",
           "default": true,
           "description": "時計の下にウィジェットのタイトル（カスタム名を含む）を表示するかどうか。"
+        },
+        "TimeZone": {
+          "type": "string",
+          "default": "local",
+          "examples": [
+            "local",
+            "UTC",
+            "China Standard Time",
+            "Tokyo Standard Time",
+            "Eastern Standard Time",
+            "UTC+8"
+          ],
+          "description": "タイムゾーン設定：\"local\" はシステム設定に従います。Windows タイムゾーン ID（例：\"China Standard Time\"、\"Tokyo Standard Time\"、\"Eastern Standard Time\"、夏時間を自動処理）または固定オフセット（例：\"UTC\"、\"UTC+8\"、\"UTC-5\"、\"UTC+5:30\"）も指定できます。"
+        },
+        "ShowWeekday": {
+          "type": "boolean",
+          "default": true,
+          "description": "デジタル時計の下部またはアナログ文字盤の下半分中央に曜日を表示するかどうか。"
         }
       }
     }

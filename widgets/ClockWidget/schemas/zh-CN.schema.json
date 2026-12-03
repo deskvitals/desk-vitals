@@ -38,6 +38,24 @@
           "type": "boolean",
           "default": true,
           "description": "是否在时钟下方显示组件标题（含自定义重命名标题）。"
+        },
+        "TimeZone": {
+          "type": "string",
+          "default": "local",
+          "examples": [
+            "local",
+            "UTC",
+            "China Standard Time",
+            "Tokyo Standard Time",
+            "Eastern Standard Time",
+            "UTC+8"
+          ],
+          "description": "时区设置：\"local\" = 跟随系统时区，支持 Windows 时区 ID（如 \"China Standard Time\"、\"Tokyo Standard Time\"、\"Eastern Standard Time\"，自动处理夏令时）或固定偏移（如 \"UTC\"、\"UTC+8\"、\"UTC-5\"、\"UTC+5:30\"）。"
+        },
+        "ShowWeekday": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否在时钟下方（数字模式）或表盘下半部分中间（模拟模式）显示星期。"
         }
       }
     }

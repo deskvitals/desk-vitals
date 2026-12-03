@@ -5,8 +5,10 @@
   "ScaleFactor": 1.0,
   "OpacityMode": 20,
   "Style": "digital",
+  "TimeZone": "local",
   "ShowSeconds": true,
   "Use24Hour": true,
   "ShowDate": true,
+  "ShowWeekday": true,
   "ShowTitle": true
 }

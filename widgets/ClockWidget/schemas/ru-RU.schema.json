@@ -38,6 +38,24 @@
           "type": "boolean",
           "default": true,
           "description": "Показывать ли заголовок виджета (включая пользовательское имя) под часами."
+        },
+        "TimeZone": {
+          "type": "string",
+          "default": "local",
+          "examples": [
+            "local",
+            "UTC",
+            "China Standard Time",
+            "Tokyo Standard Time",
+            "Eastern Standard Time",
+            "UTC+8"
+          ],
+          "description": "Настройка часового пояса: \"local\" использует системный часовой пояс; также поддерживаются идентификаторы Windows (например, \"China Standard Time\", \"Tokyo Standard Time\", \"Eastern Standard Time\" с автопереходом на летнее время) или фиксированное смещение (например, \"UTC\", \"UTC+8\", \"UTC-5\", \"UTC+5:30\")."
+        },
+        "ShowWeekday": {
+          "type": "boolean",
+          "default": true,
+          "description": "Показывать ли день недели под цифровыми часами или в нижней центральной части аналогового циферблата."
         }
       }
     }
