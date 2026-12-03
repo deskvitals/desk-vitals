@@ -3,18 +3,18 @@
 克隆 [desk-monitor](https://github.com/halo-apps/desk-monitor)（或从 Release 下载独立 `WidgetSdk` 压缩包）即可直接获得开箱即用的插件开发套件，**无需主程序或 `WidgetSdk` 内部源码**：
 
 ```text
-sdk/
+desk-monitor/
 ├── include/          # 全部公共头文件（BaseWidget / Primitives / UI / Datasets / Common）
 ├── lib/WidgetSdk.lib # MSVC x64 Release 导入库（运行时依赖宿主 DeskMonitor 同级的 WidgetSdk.dll）
 ├── cmake/WidgetPlugin.cmake
-└── examples/MinimalWidget/
+└── widgets/          # 开源插件参考实现（MinimalWidget / ClockWidget）
 ```
 
 ---
 
 ## 1. 准备插件工程文件
 
-以仓库自带示例 `sdk/examples/MinimalWidget/` 为模板创建目录：
+以仓库自带开源插件 `widgets/MinimalWidget/`（或功能更丰富的 `widgets/ClockWidget/`）为模板创建目录：
 
 ### `CMakeLists.txt`
 
@@ -22,8 +22,8 @@ sdk/
 cmake_minimum_required(VERSION 3.20)
 project(MinimalWidgetPlugin LANGUAGES CXX)
 
-# 指向仓库中的 sdk/cmake 目录（或通过 -DWIDGET_SDK_DIR=... 传入 sdk 根目录）
-list(APPEND CMAKE_MODULE_PATH "<path-to-desk-monitor>/sdk/cmake")
+# 指向本仓库的 cmake 目录（或通过 -DWIDGET_SDK_DIR=... 传入仓库根目录）
+list(APPEND CMAKE_MODULE_PATH "<path-to-desk-monitor>/cmake")
 include(WidgetPlugin)
 
 widget_add_plugin(MinimalWidget MinimalWidgetPlugin

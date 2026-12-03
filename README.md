@@ -10,7 +10,7 @@
 
 **本仓库是 `DeskMonitor` 对外公开的官方产品主页与开发者生态仓库**，承载：
 - **官方软件发布与反馈**：[Releases](https://github.com/halo-apps/desk-monitor/releases) 安装包/绿色版分发、客户端内置更新检测目标，以及 [Issues](https://github.com/halo-apps/desk-monitor/issues) 用户反馈与需求追踪；
-- **插件开发套件（`sdk/`，MIT）**：面向第三方 C++20 插件开发者的 `WidgetSdk` 公开头文件、`WidgetSdk.lib`、`WidgetPlugin.cmake` 与最小示例插件 `MinimalWidget`；
+- **插件开发套件（`include/`、`lib/`、`cmake/`、`widgets/`，MIT）**：面向第三方 C++20 插件开发者的 `WidgetSdk` 公开头文件、`WidgetSdk.lib`、`WidgetPlugin.cmake` 与开源桌面组件源码（`MinimalWidget` / `ClockWidget`）；
 - **文档中心（`docs/`）**：提供完整中文与 [English](./docs/en/index.md) 官方用户指南与插件开发文档（同步展示于官网 `/docs`）。
 
 > [!NOTE]
@@ -51,14 +51,14 @@
 
 ```text
 desk-monitor/
-├── sdk/
-│   ├── include/                # WidgetSdk 公开 C++20 头文件（BaseWidget / Primitives / UI / Datasets）
-│   ├── lib/WidgetSdk.lib       # MSVC x64 Release 导入库（运行时由 DeskMonitor 同级 WidgetSdk.dll 提供）
-│   ├── cmake/WidgetPlugin.cmake
-│   └── examples/             # 插件示例源码（MinimalWidget / ClockWidget）
+├── include/                    # WidgetSdk 公开 C++20 头文件（BaseWidget / Primitives / UI / Datasets）
+├── lib/WidgetSdk.lib           # MSVC x64 Release 导入库（运行时由 DeskMonitor 同级 WidgetSdk.dll 提供）
+├── cmake/WidgetPlugin.cmake    # 插件 CMake helper（desk_monitor_add_widget_plugin）
+├── widgets/                    # 开源桌面组件源码（MinimalWidget / ClockWidget）
 ├── docs/
 │   ├── index.md                # 中文文档总入口（guide/ + dev/）
 │   └── en/                     # English Documentation（guide/ + dev/）
+├── CMakeLists.txt              # 一键构建全部开源组件的根 CMake 入口
 └── LICENSE                     # MIT License（适用于本公开仓库内容）
 ```
 
@@ -69,7 +69,7 @@ desk-monitor/
 环境要求：Windows 10/11、CMake ≥ 3.20、Visual Studio 2022+（x64 C++20 工具链）。
 
 ```powershell
-cmake -S sdk/examples -B build -A x64
+cmake -B build -A x64
 cmake --build build --config Release
 ```
 

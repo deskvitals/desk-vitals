@@ -8,7 +8,7 @@ DeskMonitor uses a decoupled **"Micro-Host + Shared WidgetSdk + Dynamic Plugin D
 
 | Module | Artifact | Responsibilities |
 | :--- | :--- | :--- |
-| **WidgetSdk** | `WidgetSdk.dll` + `sdk/` | Exports widget base classes (`BaseWidget`), window host (`FloatingWindowHost`), GDI+/DComp renderers (`LayeredCanvas`/`RenderHelper`), declarative JSON primitives (`Primitives`), menu tree (`MenuTree`/`MenuBuilder`), localization (`I18n`), and dataset contracts (`IDatasetManager`/`DatasetSnapshot`) |
+| **WidgetSdk** | `WidgetSdk.dll` + public `include/` & `lib/` | Exports widget base classes (`BaseWidget`), window host (`FloatingWindowHost`), GDI+/DComp renderers (`LayeredCanvas`/`RenderHelper`), declarative JSON primitives (`Primitives`), menu tree (`MenuTree`/`MenuBuilder`), localization (`I18n`), and dataset contracts (`IDatasetManager`/`DatasetSnapshot`) |
 | **DeskMonitor Host** | `DeskMonitor.exe` | Single-instance management, tray controller, plugin discovery (`WidgetLoader`), telemetry orchestration (`TelemetryEngine`/`DatasetManager`), and full-screen detection (`ScreenDetector`) |
 | **Widget Plugin** | `widgets/<Id>/<Entry>.dll` | Standalone C++20 DLL implementing custom rendering, submenus, and on-demand dataset subscriptions |
 

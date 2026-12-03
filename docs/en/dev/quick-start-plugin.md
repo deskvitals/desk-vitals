@@ -3,18 +3,18 @@
 Clone [desk-monitor](https://github.com/halo-apps/desk-monitor) (or download the standalone `WidgetSdk` archive from Releases) to get a ready-to-use C++20 plugin development kit **with zero internal host or runtime source code required**:
 
 ```text
-sdk/
+desk-monitor/
 ├── include/          # Public C++20 headers (BaseWidget / Primitives / UI / Datasets / Common)
 ├── lib/WidgetSdk.lib # MSVC x64 Release import library (links at runtime to host WidgetSdk.dll)
 ├── cmake/WidgetPlugin.cmake
-└── examples/MinimalWidget/
+└── widgets/          # Open-source widget plugins (MinimalWidget / ClockWidget)
 ```
 
 ---
 
 ## 1. Prepare Plugin Files
 
-Use `sdk/examples/MinimalWidget/` as a starter template:
+Use `widgets/MinimalWidget/` (or the richer `widgets/ClockWidget/`) as a starter template:
 
 ### `CMakeLists.txt`
 
@@ -22,8 +22,8 @@ Use `sdk/examples/MinimalWidget/` as a starter template:
 cmake_minimum_required(VERSION 3.20)
 project(MinimalWidgetPlugin LANGUAGES CXX)
 
-# Point to sdk/cmake inside desk-monitor (or pass -DWIDGET_SDK_DIR=...)
-list(APPEND CMAKE_MODULE_PATH "<path-to-desk-monitor>/sdk/cmake")
+# Point to cmake/ at the root of desk-monitor (or pass -DWIDGET_SDK_DIR=...)
+list(APPEND CMAKE_MODULE_PATH "<path-to-desk-monitor>/cmake")
 include(WidgetPlugin)
 
 widget_add_plugin(MinimalWidget MinimalWidgetPlugin
@@ -143,7 +143,7 @@ DECLARE_WIDGET_PLUGIN(MyWidget)
 
 1. **Build Release x64 DLL** (matching the host `DeskMonitor.exe` / `WidgetSdk.dll` ABI):
    ```powershell
-   cmake -S sdk/examples/MinimalWidget -B build -A x64
+   cmake -B build -A x64
    cmake --build build --config Release
    ```
-2. **Deploy**: Copy the generated `build/Release/widgets/Minimal/` folder into the `widgets/` directory next to `DeskMonitor.exe` and restart the app.
+2. **Deploy**: Copy the generated `build/Release/widgets/Minimal/` (or `Clock/`) folder into the `widgets/` directory next to `DeskMonitor.exe` and restart the app.

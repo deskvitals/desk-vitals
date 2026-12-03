@@ -8,7 +8,7 @@ DeskMonitor 采用「**微宿主（Host） + 共享开发套件（WidgetSdk） +
 
 | 模块 | 产物 | 职责 |
 | :--- | :--- | :--- |
-| **WidgetSdk** | `WidgetSdk.dll` + `sdk/` | 导出基础组件基类（`BaseWidget`）、图层/窗口宿主（`FloatingWindowHost`）、GDI+/DComp 渲染引擎（`LayeredCanvas`/`RenderHelper`）、声明式图元树（`Primitives`）、通用菜单树（`MenuTree`/`MenuBuilder`）、国际化（`I18n`）与数据源契约（`IDatasetManager`/`DatasetSnapshot`） |
+| **WidgetSdk** | `WidgetSdk.dll` + 公开头文件 / 导入库 | 导出基础组件基类（`BaseWidget`）、图层/窗口宿主（`FloatingWindowHost`）、GDI+/DComp 渲染引擎（`LayeredCanvas`/`RenderHelper`）、声明式图元树（`Primitives`）、通用菜单树（`MenuTree`/`MenuBuilder`）、国际化（`I18n`）与数据源契约（`IDatasetManager`/`DatasetSnapshot`） |
 | **DeskMonitor Host** | `DeskMonitor.exe` | 负责单实例管理、系统托盘菜单、插件自动发现加载（`WidgetLoader`）、统一遥测调度（`TelemetryEngine`/`DatasetManager`）以及全屏场景探测（`ScreenDetector`） |
 | **Widget Plugin** | `widgets/<Id>/<Entry>.dll` | 独立的 C++20 动态库插件，实现业务视图绘制、扩展菜单与数据源按需订阅逻辑 |
 

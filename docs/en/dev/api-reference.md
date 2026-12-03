@@ -1,6 +1,6 @@
 # WidgetSdk API Reference
 
-Summary of key C++ interfaces and helpers for native plugin development (see headers in `sdk/include/` for full definitions).
+Summary of key C++ interfaces and helpers for native plugin development (see headers in `include/` for full definitions).
 
 ---
 
