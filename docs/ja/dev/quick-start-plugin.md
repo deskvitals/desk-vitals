@@ -7,14 +7,14 @@ desk-monitor/
 ├── include/          # 公開 C++20 ヘッダー（BaseWidget / Primitives / UI / Datasets / Common）
 ├── lib/WidgetSdk.lib # MSVC x64 Release インポートライブラリ（実行時はホストの WidgetSdk.dll にリンク）
 ├── cmake/WidgetPlugin.cmake
-└── widgets/          # オープンソースのウィジェットプラグイン（MinimalWidget / ClockWidget）
+└── widgets/          # オープンソースのウィジェットプラグイン雛形（MinimalWidget）
 ```
 
 ---
 
 ## 1. プラグインファイルの準備
 
-スターターテンプレートとして `widgets/MinimalWidget/`（またはより多機能な `widgets/ClockWidget/`）を使用できます：
+スターターテンプレートとして `widgets/MinimalWidget/` を使用できます：
 
 ### `CMakeLists.txt`
 

@@ -6,4 +6,3 @@ if (NOT WIDGET_SDK_DIR)
 endif()
 
 add_subdirectory(MinimalWidget)
-add_subdirectory(ClockWidget)

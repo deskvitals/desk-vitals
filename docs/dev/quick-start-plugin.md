@@ -7,14 +7,14 @@ desk-monitor/
 ├── include/          # 全部公共头文件（BaseWidget / Primitives / UI / Datasets / Common）
 ├── lib/WidgetSdk.lib # MSVC x64 Release 导入库（运行时依赖宿主 DeskMonitor 同级的 WidgetSdk.dll）
 ├── cmake/WidgetPlugin.cmake
-└── widgets/          # 开源插件参考实现（MinimalWidget / ClockWidget）
+└── widgets/          # 开源插件参考实现（MinimalWidget）
 ```
 
 ---
 
 ## 1. 准备插件工程文件
 
-以仓库自带开源插件 `widgets/MinimalWidget/`（或功能更丰富的 `widgets/ClockWidget/`）为模板创建目录：
+以仓库自带开源插件 `widgets/MinimalWidget/` 为模板创建目录：
 
 ### `CMakeLists.txt`
 

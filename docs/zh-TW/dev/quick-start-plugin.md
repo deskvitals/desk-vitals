@@ -7,14 +7,14 @@ desk-monitor/
 ├── include/          # 公開 C++20 標頭檔（BaseWidget / Primitives / UI / Datasets / Common）
 ├── lib/WidgetSdk.lib # MSVC x64 Release 匯入程式庫（執行階段連結至宿主 WidgetSdk.dll）
 ├── cmake/WidgetPlugin.cmake
-└── widgets/          # 開源元件外掛範例（MinimalWidget / ClockWidget）
+└── widgets/          # 開源元件外掛範本（MinimalWidget）
 ```
 
 ---
 
 ## 1. 準備外掛檔案
 
-可使用 `widgets/MinimalWidget/`（或功能更豐富的 `widgets/ClockWidget/`）作為範本：
+可使用 `widgets/MinimalWidget/` 作為範本：
 
 ### `CMakeLists.txt`
 
