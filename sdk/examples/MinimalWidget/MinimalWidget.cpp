@@ -1,3 +1,4 @@
+#include "Common/AppEnv.h"
 #include "Datasets/IDatasetManager.h"
 #include "Widgets/BaseWidget.h"
 
@@ -11,7 +12,7 @@ public:
     }
 
     void OnDatasetUpdated(const std::string& datasetId) override {
-        if (datasetId != "windows_local_1" || ShouldSkipRender()) return;
+        if (datasetId != Monitor::AppEnv::BuiltInLocalDatasetId() || ShouldSkipRender()) return;
         Redraw();
     }
 
@@ -22,7 +23,7 @@ public:
         Monitor::DatasetSnapshot snap;
         if (m_host) {
             if (auto* dm = m_host->GetDatasetManager()) {
-                if (auto ptr = dm->GetSnapshot("windows_local_1")) {
+                if (auto ptr = dm->GetSnapshot(Monitor::AppEnv::BuiltInLocalDatasetId())) {
                     snap = *ptr;
                 }
             }
@@ -64,7 +65,8 @@ protected:
     }
 
     void OnSyncDatasetSubscriptions(Monitor::IDatasetManager& dm, const std::string& subscriberKey) override {
-        dm.UpdateSubscription(subscriberKey, "windows_local_1", Monitor::MetricField::Cpu | Monitor::MetricField::Ram);
+        dm.UpdateSubscription(subscriberKey, Monitor::AppEnv::BuiltInLocalDatasetId(),
+            Monitor::MetricField::Cpu | Monitor::MetricField::Ram);
     }
 };
 

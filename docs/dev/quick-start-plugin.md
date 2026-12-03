@@ -1,6 +1,6 @@
 # 插件开发快速入门
 
-克隆本仓库（或从 Release 下载独立 `WidgetSdk` 压缩包）即可直接获得开箱即用的插件开发套件，**无需主程序或 `WidgetSdk` 内部源码**：
+克隆 [desk-monitor](https://github.com/halo-apps/desk-monitor)（或从 Release 下载独立 `WidgetSdk` 压缩包）即可直接获得开箱即用的插件开发套件，**无需主程序或 `WidgetSdk` 内部源码**：
 
 ```text
 sdk/
@@ -22,7 +22,7 @@ sdk/
 cmake_minimum_required(VERSION 3.20)
 project(MinimalWidgetPlugin LANGUAGES CXX)
 
-# 指向本仓库的 sdk/cmake 目录（或通过 -DWIDGET_SDK_DIR=... 传入 sdk 根目录）
+# 指向仓库中的 sdk/cmake 目录（或通过 -DWIDGET_SDK_DIR=... 传入 sdk 根目录）
 list(APPEND CMAKE_MODULE_PATH "<path-to-desk-monitor>/sdk/cmake")
 include(WidgetPlugin)
 
@@ -58,6 +58,7 @@ widget_add_plugin(MinimalWidget MinimalWidgetPlugin
 继承 `Monitor::BaseWidget` 即可免费获得窗口拖拽、置顶/桌面/桌底三层切换、全屏避让、透明度与缩放、JSON 配置持久化、右键菜单等全套基础能力。
 
 ```cpp
+#include "Common/AppEnv.h"
 #include "Datasets/IDatasetManager.h"
 #include "Widgets/BaseWidget.h"
 
@@ -71,7 +72,7 @@ public:
     }
 
     void OnDatasetUpdated(const std::string& datasetId) override {
-        if (datasetId != "windows_local_1" || ShouldSkipRender()) return;
+        if (datasetId != Monitor::AppEnv::BuiltInLocalDatasetId() || ShouldSkipRender()) return;
         Redraw();
     }
 
@@ -82,7 +83,7 @@ public:
         Monitor::DatasetSnapshot snap;
         if (m_host) {
             if (auto* dm = m_host->GetDatasetManager()) {
-                if (auto ptr = dm->GetSnapshot("windows_local_1")) {
+                if (auto ptr = dm->GetSnapshot(Monitor::AppEnv::BuiltInLocalDatasetId())) {
                     snap = *ptr;
                 }
             }
@@ -123,7 +124,7 @@ protected:
     }
 
     void OnSyncDatasetSubscriptions(Monitor::IDatasetManager& dm, const std::string& subscriberKey) override {
-        dm.UpdateSubscription(subscriberKey, "windows_local_1",
+        dm.UpdateSubscription(subscriberKey, Monitor::AppEnv::BuiltInLocalDatasetId(),
             Monitor::MetricField::Cpu | Monitor::MetricField::Ram);
     }
 };
@@ -134,7 +135,7 @@ DECLARE_WIDGET_PLUGIN(MyWidget)
 ```
 
 > [!IMPORTANT]
-> 本机 Windows 内置数据源 ID 为 `"windows_local_1"`。若插件支持自由切换数据源，可通过 `dm.ListDatasets()` 枚举所有数据源让用户在右键菜单勾选并保存至自身配置文件。
+> **切勿在插件中硬编码 `"windows_local_1"` 等带平台前缀的数据源 ID**，以保证未来拓展到 Linux / macOS 时无需修改插件代码：可通过 `Monitor::AppEnv::BuiltInLocalDatasetId()` 获取当前宿主平台内置本机数据源 ID；若插件支持自由切换数据源，则通过 `dm.ListDatasets()` 枚举所有数据源（其中 `desc.builtIn == true` 表示当前平台本机内置源）让用户在右键菜单勾选并保存至自身配置文件。
 
 ---
 
