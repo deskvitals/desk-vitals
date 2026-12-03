@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "minimal.ru-RU.schema.json",
+  "title": "Настройки виджета «Минимум»",
+  "description": "Минималистичный виджет ЦП и ОЗУ на базе WidgetSdk.",
+  "allOf": [
+    {
+      "$ref": "../../../schemas/ru-RU/widget-base.schema.json"
+    }
+  ]
+}

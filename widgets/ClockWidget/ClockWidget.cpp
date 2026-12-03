@@ -24,18 +24,25 @@ public:
     }
 
     bool DrawMenuIcon(Gdiplus::Graphics& g, float sizePx) const override {
+        // 与内置组件一致的 Win11 Fluent 细线条风格：钛银灰表圈 + 清蔚蓝指针
+        const float stroke = (std::max)(1.0f, sizePx * 0.06f);
         const float cx = sizePx * 0.5f;
         const float cy = sizePx * 0.5f;
-        const float r = sizePx * 0.36f;
+        const float r = sizePx * 0.35f;
 
-        Gdiplus::Pen ringPen(Gdiplus::Color(240, 41, 182, 246), (std::max)(1.2f, sizePx * 0.095f));
+        Gdiplus::Pen ringPen(Gdiplus::Color(255, 146, 158, 174), stroke);
         g.DrawEllipse(&ringPen, cx - r, cy - r, r * 2.0f, r * 2.0f);
 
-        Gdiplus::Pen handPen(Gdiplus::Color(245, 226, 232, 240), (std::max)(1.1f, sizePx * 0.09f));
+        Gdiplus::Pen handPen(Gdiplus::Color(255, 56, 174, 232), stroke);
         handPen.SetStartCap(Gdiplus::LineCapRound);
         handPen.SetEndCap(Gdiplus::LineCapRound);
-        g.DrawLine(&handPen, cx, cy, cx, cy - r * 0.58f);
-        g.DrawLine(&handPen, cx, cy, cx + r * 0.48f, cy + r * 0.16f);
+        handPen.SetLineJoin(Gdiplus::LineJoinRound);
+        const Gdiplus::PointF hands[] = {
+            { cx, cy - r * 0.56f },
+            { cx, cy },
+            { cx + r * 0.46f, cy + r * 0.14f }
+        };
+        g.DrawLines(&handPen, hands, 3);
         return true;
     }
 

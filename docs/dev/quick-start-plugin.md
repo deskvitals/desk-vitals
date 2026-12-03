@@ -171,4 +171,5 @@ DECLARE_WIDGET_PLUGIN(MyWidget)
 2. **拷贝部署**：将生成的 `build/Release/widgets/MinimalWidget/` 目录完整复制至宿主 `DeskMonitor.exe` 同级的 `widgets/` 下。
 3. **验证日志与调试**：若插件未加载，可在托盘 **设置 -> 日志** 打开 `app.log` 检查 API 版本匹配情况或清单解析日志。
 4. **多语言目录说明（`lang/*.json`）**：宿主加载插件时会自动以 `widget.json` 中的 `"id"` 作为命名空间前缀，因此插件语言包内直接平铺写法（如 `{ "Menu": "时钟", "Style": "样式" }`）即可，**无需**在外层再包一层 `"WidgetId": { ... }`。
-5. **单元测试支持**：在 `widget_add_plugin(... TESTS MyWidgetTests.cpp)` 中可利用 `MONITOR_CONFIG_DIR` 环境变量创建隔离临时配置目录进行无界面测试。
+5. **配置文件智能提示（`schemas/*.schema.json`）**：在插件目录下新增 `schemas/<lang>.schema.json`（如 `zh-CN.schema.json`、`en-US.schema.json`）并通过 `"allOf": [{ "$ref": "../../../schemas/<lang>/widget-base.schema.json" }, ...]` 继承基础组件配置，即可在用户切换语言或打开配置文件时自动获得对应语种的编辑器 `$schema` 提示。
+6. **单元测试支持**：在 `widget_add_plugin(... TESTS MyWidgetTests.cpp)` 中可利用 `MONITOR_CONFIG_DIR` 环境变量创建隔离临时配置目录进行无界面测试。

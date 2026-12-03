@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "minimal.ja-JP.schema.json",
+  "title": "ミニマル例ウィジェット設定",
+  "description": "WidgetSdk で構築されたミニマルな CPU / メモリ表示ウィジェットの設定。",
+  "allOf": [
+    {
+      "$ref": "../../../schemas/ja-JP/widget-base.schema.json"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "clock.ru-RU.schema.json",
+  "title": "Настройки виджета «Часы»",
+  "description": "Виджет часов на рабочий стол с поддержкой цифрового и аналогового режима.",
+  "allOf": [
+    {
+      "$ref": "../../../schemas/ru-RU/widget-base.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "Style": {
+          "type": "string",
+          "enum": [
+            "digital",
+            "analog"
+          ],
+          "default": "digital",
+          "description": "Стиль отображения: \"digital\" = цифровые часы, \"analog\" = аналоговый циферблат."
+        },
+        "ShowSeconds": {
+          "type": "boolean",
+          "default": true,
+          "description": "Показывать ли секунды или секундную стрелку."
+        },
+        "Use24Hour": {
+          "type": "boolean",
+          "default": true,
+          "description": "Использовать ли 24-часовой формат (при false отображается AM/PM)."
+        },
+        "ShowDate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Показывать ли текущую дату под цифровыми часами."
+        }
+      }
+    }
+  ]
+}

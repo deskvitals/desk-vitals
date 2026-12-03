@@ -170,3 +170,4 @@ DECLARE_WIDGET_PLUGIN(MyWidget)
    ```
 2. **Deploy**: Copy the generated `build/Release/widgets/Minimal/` (or `Clock/`) folder into the `widgets/` directory next to `DeskMonitor.exe` and restart the app.
 3. **Localization (`lang/*.json`)**: The host automatically prefixes plugin translations with the `"id"` defined in `widget.json`, so keep keys flat inside your plugin language files (e.g., `{ "Menu": "Clock", "Style": "Style" }`) without an outer `"WidgetId"` wrapper.
+4. **Localized Config IntelliSense (`schemas/*.schema.json`)**: Add `schemas/<lang>.schema.json` under your plugin folder referencing `../../../schemas/<lang>/widget-base.schema.json` inside `allOf` so users automatically get localized `$schema` autocomplete and descriptions when editing configs.

@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "clock.zh-CN.schema.json",
+  "title": "时钟组件配置",
+  "description": "桌面时钟组件（Clock），支持数字时钟与模拟表盘切换。",
+  "allOf": [
+    {
+      "$ref": "../../../schemas/zh-CN/widget-base.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "Style": {
+          "type": "string",
+          "enum": [
+            "digital",
+            "analog"
+          ],
+          "default": "digital",
+          "description": "时钟展示样式：digital = 数字时钟，analog = 模拟表盘。"
+        },
+        "ShowSeconds": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否在数字时钟与模拟表盘中显示秒数/秒针。"
+        },
+        "Use24Hour": {
+          "type": "boolean",
+          "default": true,
+          "description": "数字时钟是否采用 24 小时制（false 时显示 AM/PM）。"
+        },
+        "ShowDate": {
+          "type": "boolean",
+          "default": true,
+          "description": "数字时钟下方是否显示当前日期。"
+        }
+      }
+    }
+  ]
+}

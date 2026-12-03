@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "clock.zh-TW.schema.json",
+  "title": "時鐘元件設定",
+  "description": "桌面時鐘元件（Clock），支援數位時鐘與類比錶盤切換。",
+  "allOf": [
+    {
+      "$ref": "../../../schemas/zh-TW/widget-base.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "Style": {
+          "type": "string",
+          "enum": [
+            "digital",
+            "analog"
+          ],
+          "default": "digital",
+          "description": "時鐘顯示樣式：digital = 數位時鐘，analog = 類比錶盤。"
+        },
+        "ShowSeconds": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否在數位時鐘與類比錶盤中顯示秒數/秒針。"
+        },
+        "Use24Hour": {
+          "type": "boolean",
+          "default": true,
+          "description": "數位時鐘是否採用 24 小時制（false 時顯示 AM/PM）。"
+        },
+        "ShowDate": {
+          "type": "boolean",
+          "default": true,
+          "description": "數位時鐘下方是否顯示目前日期。"
+        }
+      }
+    }
+  ]
+}

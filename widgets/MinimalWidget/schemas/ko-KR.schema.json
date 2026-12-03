@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "minimal.ko-KR.schema.json",
+  "title": "미니멀 예제 위젯 설정",
+  "description": "WidgetSdk로 제작된 미니멀 CPU / 메모리 데스크톱 위젯 설정입니다.",
+  "allOf": [
+    {
+      "$ref": "../../../schemas/ko-KR/widget-base.schema.json"
+    }
+  ]
+}

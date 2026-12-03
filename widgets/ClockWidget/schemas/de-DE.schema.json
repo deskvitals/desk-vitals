@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "clock.de-DE.schema.json",
+  "title": "Uhr-Widget-Konfiguration",
+  "description": "Desktop-Uhr-Widget mit digitaler Anzeige und analogem Zifferblatt.",
+  "allOf": [
+    {
+      "$ref": "../../../schemas/de-DE/widget-base.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "Style": {
+          "type": "string",
+          "enum": [
+            "digital",
+            "analog"
+          ],
+          "default": "digital",
+          "description": "Anzeigestil der Uhr: \"digital\" = Digitaluhr, \"analog\" = Analoges Zifferblatt."
+        },
+        "ShowSeconds": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ob Sekunden bzw. ein Sekundenzeiger angezeigt werden sollen."
+        },
+        "Use24Hour": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ob das 24-Stunden-Format verwendet wird (bei false mit AM/PM)."
+        },
+        "ShowDate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ob das aktuelle Datum unter der Digitaluhr angezeigt wird."
+        }
+      }
+    }
+  ]
+}

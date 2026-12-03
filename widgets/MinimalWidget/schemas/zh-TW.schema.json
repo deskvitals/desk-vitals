@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "minimal.zh-TW.schema.json",
+  "title": "極簡範例元件設定",
+  "description": "基於 WidgetSdk 建置的極簡 CPU / 記憶體桌面懸浮小元件設定。",
+  "allOf": [
+    {
+      "$ref": "../../../schemas/zh-TW/widget-base.schema.json"
+    }
+  ]
+}

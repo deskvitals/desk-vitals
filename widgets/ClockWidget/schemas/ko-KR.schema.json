@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "clock.ko-KR.schema.json",
+  "title": "시계 위젯 설정",
+  "description": "디지털 시계와 아날로그 다이얼 스타일을 지원하는 바탕 화면 시계 위젯입니다.",
+  "allOf": [
+    {
+      "$ref": "../../../schemas/ko-KR/widget-base.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "Style": {
+          "type": "string",
+          "enum": [
+            "digital",
+            "analog"
+          ],
+          "default": "digital",
+          "description": "시계 표시 스타일: \"digital\" = 디지털 시계, \"analog\" = 아날로그 다이얼."
+        },
+        "ShowSeconds": {
+          "type": "boolean",
+          "default": true,
+          "description": "디지털 모드에서 초를 표시하거나 아날로그 모드에서 초침을 표시할지 여부입니다."
+        },
+        "Use24Hour": {
+          "type": "boolean",
+          "default": true,
+          "description": "디지털 시계에서 24시간제를 사용할지 여부(false이면 AM/PM 표시)."
+        },
+        "ShowDate": {
+          "type": "boolean",
+          "default": true,
+          "description": "디지털 시계 아래에 현재 날짜를 표시할지 여부입니다."
+        }
+      }
+    }
+  ]
+}

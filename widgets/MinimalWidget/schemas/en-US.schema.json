@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "minimal.en-US.schema.json",
+  "title": "Minimal Widget Configuration",
+  "description": "Minimal CPU & RAM desktop overlay widget built with WidgetSdk.",
+  "allOf": [
+    {
+      "$ref": "../../../schemas/en-US/widget-base.schema.json"
+    }
+  ]
+}

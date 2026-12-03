@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "clock.es-ES.schema.json",
+  "title": "Configuración del widget Reloj",
+  "description": "Widget de reloj de escritorio con estilos digital y esfera analógica.",
+  "allOf": [
+    {
+      "$ref": "../../../schemas/es-ES/widget-base.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "Style": {
+          "type": "string",
+          "enum": [
+            "digital",
+            "analog"
+          ],
+          "default": "digital",
+          "description": "Estilo del reloj: \"digital\" = reloj digital, \"analog\" = esfera analógica."
+        },
+        "ShowSeconds": {
+          "type": "boolean",
+          "default": true,
+          "description": "Indica si se muestran los segundos o la manecilla segundera."
+        },
+        "Use24Hour": {
+          "type": "boolean",
+          "default": true,
+          "description": "Indica si el reloj digital usa el formato de 24 horas (AM/PM si es false)."
+        },
+        "ShowDate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Indica si se muestra la fecha actual debajo del reloj digital."
+        }
+      }
+    }
+  ]
+}

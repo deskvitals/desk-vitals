@@ -1,0 +1,9 @@
+{
+  "Menu": "Uhr",
+  "Style": "Stil",
+  "StyleDigital": "Digital",
+  "StyleAnalog": "Analoges Zifferblatt",
+  "ShowSeconds": "Sekunden anzeigen",
+  "Use24Hour": "24-Stunden-Format",
+  "ShowDate": "Datum anzeigen"
+}

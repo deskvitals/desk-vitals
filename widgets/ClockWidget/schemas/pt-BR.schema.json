@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "clock.pt-BR.schema.json",
+  "title": "Configuração do Widget Relógio",
+  "description": "Widget de relógio na área de trabalho com modos digital e mostrador analógico.",
+  "allOf": [
+    {
+      "$ref": "../../../schemas/pt-BR/widget-base.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "Style": {
+          "type": "string",
+          "enum": [
+            "digital",
+            "analog"
+          ],
+          "default": "digital",
+          "description": "Estilo de exibição do relógio: \"digital\" = digital, \"analog\" = mostrador analógico."
+        },
+        "ShowSeconds": {
+          "type": "boolean",
+          "default": true,
+          "description": "Define se os segundos ou o ponteiro de segundos serão exibidos."
+        },
+        "Use24Hour": {
+          "type": "boolean",
+          "default": true,
+          "description": "Define se o relógio digital usa o formato 24 horas (AM/PM quando false)."
+        },
+        "ShowDate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Define se a data atual é exibida abaixo do relógio digital."
+        }
+      }
+    }
+  ]
+}

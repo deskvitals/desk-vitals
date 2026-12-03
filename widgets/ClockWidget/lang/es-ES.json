@@ -1,0 +1,9 @@
+{
+  "Menu": "Reloj",
+  "Style": "Estilo",
+  "StyleDigital": "Digital",
+  "StyleAnalog": "Esfera analógica",
+  "ShowSeconds": "Mostrar segundos",
+  "Use24Hour": "Formato de 24 horas",
+  "ShowDate": "Mostrar fecha"
+}

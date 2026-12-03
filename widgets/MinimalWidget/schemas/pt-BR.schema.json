@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "minimal.pt-BR.schema.json",
+  "title": "Configuração do Widget Mínimo",
+  "description": "Widget minimalista de CPU e RAM construído com o WidgetSdk.",
+  "allOf": [
+    {
+      "$ref": "../../../schemas/pt-BR/widget-base.schema.json"
+    }
+  ]
+}

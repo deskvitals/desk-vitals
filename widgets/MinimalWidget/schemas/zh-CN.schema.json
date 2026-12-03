@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "minimal.zh-CN.schema.json",
+  "title": "极简示例组件配置",
+  "description": "基于 WidgetSdk 构建的极简 CPU / 内存桌面悬浮小组件配置。",
+  "allOf": [
+    {
+      "$ref": "../../../schemas/zh-CN/widget-base.schema.json"
+    }
+  ]
+}
