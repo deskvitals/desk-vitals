@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "widget-base.schema.json",
+  "title": "ウィジェット共通設定",
+  "description": "すべてのデスクトップウィジェットで共有される外観・名称・配置・背景画像設定。",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "エディタ補完および検証用の JSON Schema パス。"
+    },
+    "Name": {
+      "type": "string",
+      "description": "トレイメニューで同種インスタンスを区別するための任意の表示名。"
+    },
+    "Visible": {
+      "type": "boolean",
+      "default": true,
+      "description": "ウィジェットを表示するかどうか。"
+    },
+    "Layer": {
+      "type": "integer",
+      "enum": [0, 1, 2],
+      "default": 1,
+      "description": "ウィンドウ階層：0 = 最前面（全画面ゲーム/動画時は自動非表示）、1 = デスクトップ層（デスクトップアイコン前面）、2 = 最背面（デスクトップアイコン背面・壁紙直上）。"
+    },
+    "ClickThrough": {
+      "type": "boolean",
+      "default": false,
+      "description": "マウスクリック透過を有効にするかどうか。"
+    },
+    "ScaleFactor": {
+      "type": "number",
+      "enum": [1.0, 1.25, 1.5],
+      "minimum": 0.5,
+      "maximum": 3.0,
+      "default": 1.0,
+      "description": "ウィジェット拡大倍率（1.0 = 100%、1.25 = 125%、1.5 = 150%）。"
+    },
+    "OpacityMode": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 10,
+      "description": "背景透過率（0 = 不透明、100 = 完全透明で文字のみ表示）。"
+    },
+    "PosX": {
+      "type": "integer",
+      "description": "ウィンドウ左上の画面 X 座標（物理ピクセル）。ドラッグ後に自動保存されます。"
+    },
+    "PosY": {
+      "type": "integer",
+      "description": "ウィンドウ左上の画面 Y 座標（物理ピクセル）。ドラッグ後に自動保存されます。"
+    },
+    "Left": {
+      "type": "integer",
+      "description": "画面左端からの論理ピクセルオフセット（96-DPI DIP、Right と排他）。"
+    },
+    "Right": {
+      "type": "integer",
+      "description": "画面右端からの論理ピクセルオフセット（96-DPI DIP）。幅変更時に右端を固定します。"
+    },
+    "Top": {
+      "type": "integer",
+      "description": "画面上端からの論理ピクセルオフセット（96-DPI DIP、Bottom と排他）。"
+    },
+    "Bottom": {
+      "type": "integer",
+      "description": "画面下端からの論理ピクセルオフセット（96-DPI DIP）。高さ変更時に下端を固定します。"
+    },
+    "BackgroundImage": {
+      "type": "string",
+      "default": "",
+      "description": "背景画像パス（絶対パス、または設定ディレクトリ widgets/ フォルダ・プラグインフォルダからの相対パス）。"
+    },
+    "BackgroundImageMode": {
+      "type": "string",
+      "enum": ["cover", "contain", "stretch", "center"],
+      "default": "cover",
+      "description": "背景画像の表示モード：cover（切り抜き全面）、contain（全体中央）、stretch（引き伸ばし）、center（原寸中央）。"
+    },
+    "BackgroundImageOpacity": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "default": 1.0,
+      "description": "背景画像自体の不透明度（0.0 ～ 1.0、ウィジェットの OpacityMode と乗算されます）。"
+    },
+    "Layout": {
+      "type": "object",
+      "description": "高度なカスタム描画向けの宣言的プリミティブレイアウト定義。"
+    }
+  }
+}

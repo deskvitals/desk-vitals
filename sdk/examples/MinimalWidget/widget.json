@@ -1,0 +1,10 @@
+{
+  "id": "Minimal",
+  "name": "Minimal SDK Example",
+  "version": "1.0.0",
+  "author": "SDK Example",
+  "entry": "MinimalWidget.dll",
+  "enabled": true,
+  "multiple": false,
+  "description": "Minimal out-of-tree widget built purely against WidgetSdk"
+}

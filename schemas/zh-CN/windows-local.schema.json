@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "windows-local.schema.json",
+  "title": "本机 Windows 数据源配置",
+  "description": "本机 Windows 原生遥测数据源（datasets/local.json）。",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "JSON Schema 路径指示。"
+    },
+    "Type": {
+      "type": "string",
+      "const": "windows.local",
+      "description": "数据源类型标识（内置本机 Windows）。"
+    },
+    "Name": {
+      "type": "string",
+      "description": "自定义显示名称（留空则按当前语言显示为「本机」）。"
+    },
+    "IntervalMs": {
+      "type": "integer",
+      "enum": [500, 1000, 2000],
+      "minimum": 500,
+      "default": 1000,
+      "description": "本机采样频率（毫秒）：500 / 1000 / 2000。"
+    }
+  }
+}

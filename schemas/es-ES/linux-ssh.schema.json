@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "linux-ssh.schema.json",
+  "title": "Configuración de origen Linux SSH",
+  "description": "Origen persistente de telemetría por flujo SSH para servidores Linux remotos (datasets/<id>.json).",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "URI de JSON Schema."
+    },
+    "Type": {
+      "type": "string",
+      "const": "linux.ssh",
+      "description": "Identificador de tipo de origen (Linux SSH remoto)."
+    },
+    "Name": {
+      "type": "string",
+      "description": "Nombre mostrado en tablas, etiquetas de widget y menú de orígenes."
+    },
+    "Enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Habilita o deshabilita este origen de datos."
+    },
+    "Host": {
+      "type": "string",
+      "description": "Dirección del host SSH, dominio o alias Host de ~/.ssh/config."
+    },
+    "Port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535,
+      "default": 22,
+      "description": "Puerto SSH (22 por defecto)."
+    },
+    "Username": {
+      "type": "string",
+      "default": "root",
+      "description": "Usuario SSH (puede quedar vacío si usa un alias de ~/.ssh/config)."
+    },
+    "KeyPath": {
+      "type": "string",
+      "default": "",
+      "description": "Ruta opcional de clave privada (si está vacía usa claves por defecto o ssh-agent)."
+    },
+    "IntervalMs": {
+      "type": "integer",
+      "enum": [
+        1000,
+        2000,
+        5000,
+        10000
+      ],
+      "minimum": 1000,
+      "default": 1000,
+      "description": "Frecuencia de muestreo remoto en milisegundos: 1000 / 2000 / 5000 / 10000."
+    }
+  }
+}

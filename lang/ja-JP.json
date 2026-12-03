@@ -1,0 +1,114 @@
+{
+  "lang_name": "日本語",
+  "app": {
+    "title": "{appName} v{appShortVersion}",
+    "trayTooltip": "{appName} ハードウェア＆ネットワークモニター",
+    "about": {
+      "title": "{appName} について",
+      "content": "{appName} v{appVersion}\n超軽量・高効率システム＆ネットワークモニター\n\n• 設計：ネイティブ Win32 API テレメトリ\n• メモリ：常駐ワーキングセット < 6 MB\n• ハードウェア：CPU / GPU / RAM / FPS クロック・温度・消費電力\n• 通信量：セッション累計・上下帯域幅・Top 5 プロセス別通信量\n\nライセンス：MIT License"
+    },
+    "update": {
+      "title": "{appName} 更新確認",
+      "upToDate": "最新バージョン (v{cur}) をご利用中です。",
+      "available": "新しいバージョン v{latest} が公開されています（現在: v{cur}）。\n\nGitHub Releases を開いてダウンロードしますか？",
+      "noRelease": "GitHub Releases にまだ公開リリースがありません（現在: v{cur}）。\n\nReleases ページを開きますか？",
+      "failed": "更新の確認に失敗しました：{err}"
+    }
+  },
+  "tray": {
+    "menu": {
+      "newWidget": "ウィジェット",
+      "datasets": "データソース",
+      "newDataset": "新規",
+      "datasetTypeLinuxSsh": "Linux (SSH)",
+      "lang": "言語",
+      "speedUnit": "単位",
+      "unitCompact": "簡潔 (K/s, K)",
+      "unitStandard": "標準 (KB/s, KB)",
+      "unitBits": "ビット通信速度",
+      "settings": "設定",
+      "startup": "自動起動",
+      "restart": "再起動",
+      "logs": "ログ",
+      "checkUpdate": "アップデートを確認",
+      "about": "バージョン情報",
+      "exit": "終了",
+      "license": "ライセンスと認証"
+    }
+  },
+  "dataset": {
+    "local": "ローカル PC",
+    "interval": "更新間隔",
+    "interval500ms": "0.5 秒",
+    "interval1s": "1 秒",
+    "interval2s": "2 秒",
+    "interval5s": "5 秒",
+    "interval10s": "10 秒",
+    "statusInUse": "%zu 個のウィジェットで使用中",
+    "statusUnconfigured": "ホスト未設定",
+    "statusIdle": "待機中 · 未割当",
+    "errTimeout": "接続タイムアウト",
+    "errAuth": "認証失敗",
+    "errDns": "DNS 解決失敗",
+    "errRefused": "接続拒否",
+    "errHostKey": "ホストキー検証失敗",
+    "errUnreachable": "ネットワーク到達不可",
+    "errClosed": "接続切断",
+    "errCommand": "スクリプト異常",
+    "errUnknown": "接続エラー",
+    "enabled": "有効",
+    "statusDisabled": "無効"
+  },
+  "widget": {
+    "menu": {
+      "visible": "表示",
+      "clickThrough": "クリック透過",
+      "dataset": "データソース",
+      "layer": "配置",
+      "opacity": "透明度",
+      "scale": "拡大率",
+      "config": "設定",
+      "rename": "名前の変更",
+      "more": "その他",
+      "refresh": "更新",
+      "newInstance": "新規作成",
+      "deleteInstance": "削除"
+    },
+    "layer": {
+      "top": "最前面",
+      "desktop": "デスクトップ",
+      "wallpaper": "最背面"
+    },
+    "scale": {
+      "100": "100%",
+      "125": "125%",
+      "150": "150%"
+    }
+  },
+  "license": {
+    "dialogTitle": "DeskMonitor ライセンス認証",
+    "multiDatasetLockedPrompt": "無料試用期間が終了したため、ローカルデータソース1件のみ利用可能です。複数のデータソースを利用するにはライセンスをご購入ください。",
+    "statusTrial": "7日間無料試用中（残り {days} 日）",
+    "statusExpired": "試用期間終了（ローカル1件のみ）",
+    "statusPro": "Pro 有効（{key}）· 更新期限 {date}",
+    "statusOutdated": "このビルドは更新期限（{date}）を超えています",
+    "statusRevoked": "ライセンスは無効化または返金されました",
+    "deviceIdLabel": "端末ID",
+    "keyLabel": "ライセンスキー（買切 · 最大3台）：",
+    "btnActivate": "認証",
+    "btnDeactivate": "端末解除",
+    "btnBuy": "購入",
+    "btnClose": "閉じる",
+    "msgWorking": "認証サーバーに接続中...",
+    "msgActivated": "認証完了！マルチデータソースが解除されました。",
+    "msgDeactivated": "この端末の紐付けを解除しました。",
+    "errEmptyKey": "有効なキーを入力してください",
+    "errInvalidKey": "キーが見つかりません",
+    "errDeviceLimit": "3台の上限に達しています",
+    "errRevoked": "このキーは無効化されています",
+    "errUnbindLimit": "30日間の解除上限に達しました",
+    "errNetwork": "サーバーに接続できません",
+    "errSignature": "署名検証に失敗しました",
+    "errUnknown": "操作に失敗しました"
+  }
+}

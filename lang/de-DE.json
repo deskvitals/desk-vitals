@@ -1,0 +1,114 @@
+{
+  "lang_name": "Deutsch",
+  "app": {
+    "title": "{appName} v{appShortVersion}",
+    "trayTooltip": "{appName} Hardware- & Netzwerkmonitor",
+    "about": {
+      "title": "Über {appName}",
+      "content": "{appName} v{appVersion}\nFederleichter System- & Netzwerkmonitor\n\n• Architektur: Native Win32-Telemetrie\n• Speicher: Arbeitssatz < 6 MB\n• Hardware: Taktraten, Temperaturen & Leistung für CPU / GPU / RAM / FPS\n• Netzwerk: Sitzungsvolumen, Bandbreite, Top-5-Prozesse\n\nLizenz: MIT License"
+    },
+    "update": {
+      "title": "{appName} Update-Prüfung",
+      "upToDate": "Sie verwenden bereits die neueste Version (v{cur}).",
+      "available": "Eine neue Version v{latest} ist verfügbar (aktuell: v{cur}).\n\nGitHub Releases zum Herunterladen öffnen?",
+      "noRelease": "Auf GitHub Releases wurde noch keine Version veröffentlicht (aktuell: v{cur}).\n\nReleases-Seite im Browser öffnen?",
+      "failed": "Update-Prüfung fehlgeschlagen: {err}"
+    }
+  },
+  "tray": {
+    "menu": {
+      "newWidget": "Widgets",
+      "datasets": "Datenquellen",
+      "newDataset": "Neu",
+      "datasetTypeLinuxSsh": "Linux (SSH)",
+      "lang": "Sprache",
+      "speedUnit": "Einheiten",
+      "unitCompact": "Kompakt (K/s, K)",
+      "unitStandard": "Standard (KB/s, KB)",
+      "unitBits": "Bitrate-Netzwerk",
+      "settings": "Einstellungen",
+      "startup": "Autostart",
+      "restart": "Neustart",
+      "logs": "Protokolle",
+      "checkUpdate": "Nach Updates suchen",
+      "about": "Über",
+      "exit": "Beenden",
+      "license": "Lizenz & Aktivierung"
+    }
+  },
+  "dataset": {
+    "local": "Lokaler PC",
+    "interval": "Intervall",
+    "interval500ms": "0,5 s",
+    "interval1s": "1 s",
+    "interval2s": "2 s",
+    "interval5s": "5 s",
+    "interval10s": "10 s",
+    "statusInUse": "%zu Widgets",
+    "statusUnconfigured": "Nicht konfiguriert",
+    "statusIdle": "Leerlauf · Frei",
+    "errTimeout": "Zeitüberschreitung",
+    "errAuth": "Auth. fehlgeschlagen",
+    "errDns": "DNS-Fehler",
+    "errRefused": "Abgelehnt",
+    "errHostKey": "Host-Key-Fehler",
+    "errUnreachable": "Nicht erreichbar",
+    "errClosed": "Getrennt",
+    "errCommand": "Skriptfehler",
+    "errUnknown": "Verbindungsfehler",
+    "enabled": "Aktiviert",
+    "statusDisabled": "Deaktiviert"
+  },
+  "widget": {
+    "menu": {
+      "visible": "Aktiviert",
+      "clickThrough": "Klickdurchlässig",
+      "dataset": "Datenquelle",
+      "layer": "Ebene",
+      "opacity": "Transparenz",
+      "scale": "Skalierung",
+      "config": "Konfiguration",
+      "rename": "Umbenennen",
+      "more": "Mehr",
+      "refresh": "Aktualisieren",
+      "newInstance": "Neu",
+      "deleteInstance": "Löschen"
+    },
+    "layer": {
+      "top": "Immer oben",
+      "desktop": "Desktop",
+      "wallpaper": "Hintergrund"
+    },
+    "scale": {
+      "100": "100%",
+      "125": "125%",
+      "150": "150%"
+    }
+  },
+  "license": {
+    "dialogTitle": "DeskMonitor Lizenz & Aktivierung",
+    "multiDatasetLockedPrompt": "Die Testphase ist abgelaufen (nur 1 lokale Datenquelle). Kaufen Sie eine Lizenz, um mehrere Datenquellen freizuschalten.",
+    "statusTrial": "7-Tage-Testversion ({days} Tag(e) übrig)",
+    "statusExpired": "Testversion abgelaufen (nur 1 lokale Quelle)",
+    "statusPro": "Pro Aktiv ({key}) · Updates bis {date}",
+    "statusOutdated": "Build überschreitet Update-Zeitraum ({date})",
+    "statusRevoked": "Lizenz widerrufen oder erstattet",
+    "deviceIdLabel": "Geräte-ID",
+    "keyLabel": "Lizenzschlüssel (Dauerlizenz · bis 3 Geräte):",
+    "btnActivate": "Aktivieren",
+    "btnDeactivate": "Trennen",
+    "btnBuy": "Kaufen",
+    "btnClose": "Schließen",
+    "msgWorking": "Verbinde mit Lizenzserver...",
+    "msgActivated": "Aktiviert! Mehrere Datenquellen freigeschaltet.",
+    "msgDeactivated": "Gerät erfolgreich getrennt.",
+    "errEmptyKey": "Bitte gültigen Schlüssel eingeben",
+    "errInvalidKey": "Lizenzschlüssel nicht gefunden",
+    "errDeviceLimit": "Limit von 3 Geräten erreicht",
+    "errRevoked": "Lizenzschlüssel widerrufen",
+    "errUnbindLimit": "30-Tage-Trennungslimit erreicht",
+    "errNetwork": "Lizenzserver nicht erreichbar",
+    "errSignature": "Signaturprüfung fehlgeschlagen",
+    "errUnknown": "Aktion fehlgeschlagen"
+  }
+}

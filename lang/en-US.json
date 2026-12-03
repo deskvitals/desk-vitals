@@ -1,0 +1,114 @@
+{
+  "lang_name": "English",
+  "app": {
+    "title": "{appName} v{appShortVersion}",
+    "trayTooltip": "{appName} Telemetry & Network Monitor",
+    "about": {
+      "title": "About {appName}",
+      "content": "{appName} v{appVersion}\nMinimalist Featherweight System & Network Monitor\n\n• Architecture: Pure Win32 P/Invoke Telemetry\n• Memory: Resident Working Set < 6 MB\n• Hardware: CPU / GPU / RAM / FPS Clocks, Temps, Power\n• Network: Session Volume, Bandwidth, Top 5 Processes\n\nLicense: MIT License"
+    },
+    "update": {
+      "title": "{appName} Update Check",
+      "upToDate": "You are already running the latest version (v{cur}).",
+      "available": "A new version v{latest} is available (current: v{cur}).\n\nOpen GitHub Releases to download?",
+      "noRelease": "No public release has been published on GitHub yet (current: v{cur}).\n\nOpen Releases page in browser?",
+      "failed": "Failed to check for updates: {err}"
+    }
+  },
+  "tray": {
+    "menu": {
+      "newWidget": "Widgets",
+      "datasets": "Datasets",
+      "newDataset": "New",
+      "datasetTypeLinuxSsh": "Linux (SSH)",
+      "lang": "Language",
+      "speedUnit": "Units",
+      "unitCompact": "Compact (K/s, K)",
+      "unitStandard": "Standard (KB/s, KB)",
+      "unitBits": "Bitrate Net Speed",
+      "settings": "Settings",
+      "startup": "Startup",
+      "restart": "Restart",
+      "logs": "Logs",
+      "checkUpdate": "Check for Updates",
+      "about": "About",
+      "exit": "Exit",
+      "license": "License & Activation"
+    }
+  },
+  "dataset": {
+    "local": "Local PC",
+    "interval": "Frequency",
+    "interval500ms": "0.5s",
+    "interval1s": "1s",
+    "interval2s": "2s",
+    "interval5s": "5s",
+    "interval10s": "10s",
+    "statusInUse": "%zu widgets",
+    "statusUnconfigured": "Unconfigured",
+    "statusIdle": "Idle · Unbound",
+    "errTimeout": "Timeout",
+    "errAuth": "Auth failed",
+    "errDns": "DNS failed",
+    "errRefused": "Conn refused",
+    "errHostKey": "Host key err",
+    "errUnreachable": "Unreachable",
+    "errClosed": "Disconnected",
+    "errCommand": "Script error",
+    "errUnknown": "Conn error",
+    "enabled": "Enable",
+    "statusDisabled": "Disabled"
+  },
+  "widget": {
+    "menu": {
+      "visible": "Enable",
+      "clickThrough": "Click Through",
+      "dataset": "Dataset",
+      "layer": "Position",
+      "opacity": "Transparency",
+      "scale": "Scale",
+      "config": "Config",
+      "rename": "Rename",
+      "more": "More",
+      "refresh": "Refresh",
+      "newInstance": "New",
+      "deleteInstance": "Delete"
+    },
+    "layer": {
+      "top": "Topmost",
+      "desktop": "Desktop",
+      "wallpaper": "Wallpaper"
+    },
+    "scale": {
+      "100": "100%",
+      "125": "125%",
+      "150": "150%"
+    }
+  },
+  "license": {
+    "dialogTitle": "DeskMonitor License & Activation",
+    "multiDatasetLockedPrompt": "Free trial has ended and only 1 local dataset is supported. If you enjoy DeskMonitor, please purchase a license to unlock multiple datasets. Thank you!",
+    "statusTrial": "7-day free trial active ({days} day(s) left)",
+    "statusExpired": "Trial ended (1 local dataset only)",
+    "statusPro": "Pro Active ({key}) · Updates until {date}",
+    "statusOutdated": "Build exceeds update period (until {date}); renew or use an earlier build",
+    "statusRevoked": "License revoked or refunded (local dataset only)",
+    "deviceIdLabel": "Device ID",
+    "keyLabel": "License Key (Perpetual · up to 3 devices):",
+    "btnActivate": "Activate",
+    "btnDeactivate": "Unbind PC",
+    "btnBuy": "Buy License",
+    "btnClose": "Close",
+    "msgWorking": "Contacting license server...",
+    "msgActivated": "Activated! Multiple datasets unlocked.",
+    "msgDeactivated": "Current device unbound.",
+    "errEmptyKey": "Please enter a valid license key",
+    "errInvalidKey": "License key not found",
+    "errDeviceLimit": "3-device limit reached. Unbind an old device first.",
+    "errRevoked": "License key has been revoked or refunded",
+    "errUnbindLimit": "30-day unbind limit reached",
+    "errNetwork": "Unable to reach license server",
+    "errSignature": "License signature verification failed",
+    "errUnknown": "Operation failed, please try again"
+  }
+}

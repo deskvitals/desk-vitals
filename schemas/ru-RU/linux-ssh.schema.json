@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "linux-ssh.schema.json",
+  "title": "Конфигурация источника Linux SSH",
+  "description": "Постоянный потоковый SSH-источник телеметрии для удалённых серверов Linux (datasets/<id>.json).",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "URI JSON Schema."
+    },
+    "Type": {
+      "type": "string",
+      "const": "linux.ssh",
+      "description": "Идентификатор типа источника (удалённый Linux SSH)."
+    },
+    "Name": {
+      "type": "string",
+      "description": "Отображаемое имя в таблицах, заголовках виджетов и меню источников трея."
+    },
+    "Enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Включить или отключить этот источник данных."
+    },
+    "Host": {
+      "type": "string",
+      "description": "Адрес SSH-хоста, домен или псевдоним Host из ~/.ssh/config."
+    },
+    "Port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535,
+      "default": 22,
+      "description": "Номер порта SSH (по умолчанию 22)."
+    },
+    "Username": {
+      "type": "string",
+      "default": "root",
+      "description": "Имя пользователя SSH (можно оставить пустым при использовании ~/.ssh/config)."
+    },
+    "KeyPath": {
+      "type": "string",
+      "default": "",
+      "description": "Необязательный путь к приватному ключу (если пусто — стандартные ключи или ssh-agent)."
+    },
+    "IntervalMs": {
+      "type": "integer",
+      "enum": [
+        1000,
+        2000,
+        5000,
+        10000
+      ],
+      "minimum": 1000,
+      "default": 1000,
+      "description": "Частота удалённого опроса в миллисекундах: 1000 / 2000 / 5000 / 10000."
+    }
+  }
+}

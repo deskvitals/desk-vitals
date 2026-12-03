@@ -1,0 +1,114 @@
+{
+  "lang_name": "Español",
+  "app": {
+    "title": "{appName} v{appShortVersion}",
+    "trayTooltip": "{appName} Monitor de hardware y red",
+    "about": {
+      "title": "Acerca de {appName}",
+      "content": "{appName} v{appVersion}\nMonitor minimalista y ultraligero de sistema y red\n\n• Arquitectura: telemetría nativa Win32\n• Memoria: consumo residente < 6 MB\n• Hardware: frecuencias, temperaturas y potencia de CPU / GPU / RAM / FPS\n• Red: volumen de sesión, ancho de banda y Top 5 procesos\n\nLicencia: MIT License"
+    },
+    "update": {
+      "title": "Buscar actualizaciones de {appName}",
+      "upToDate": "Ya está usando la versión más reciente (v{cur}).",
+      "available": "Hay una nueva versión v{latest} disponible (actual: v{cur}).\n\n¿Abrir GitHub Releases para descargar?",
+      "noRelease": "Aún no hay versiones publicadas en GitHub Releases (actual: v{cur}).\n\n¿Abrir la página de Releases?",
+      "failed": "Error al buscar actualizaciones: {err}"
+    }
+  },
+  "tray": {
+    "menu": {
+      "newWidget": "Widgets",
+      "datasets": "Orígenes",
+      "newDataset": "Nuevo",
+      "datasetTypeLinuxSsh": "Linux (SSH)",
+      "lang": "Idioma",
+      "speedUnit": "Unidades",
+      "unitCompact": "Compacto (K/s, K)",
+      "unitStandard": "Estándar (KB/s, KB)",
+      "unitBits": "Velocidad en bits",
+      "settings": "Ajustes",
+      "startup": "Inicio automático",
+      "restart": "Reiniciar",
+      "logs": "Registros",
+      "checkUpdate": "Buscar actualizaciones",
+      "about": "Acerca de",
+      "exit": "Salir",
+      "license": "Licencia y activación"
+    }
+  },
+  "dataset": {
+    "local": "PC local",
+    "interval": "Frecuencia",
+    "interval500ms": "0.5 s",
+    "interval1s": "1 s",
+    "interval2s": "2 s",
+    "interval5s": "5 s",
+    "interval10s": "10 s",
+    "statusInUse": "%zu widgets",
+    "statusUnconfigured": "Sin configurar",
+    "statusIdle": "Inactivo · Sin enlace",
+    "errTimeout": "Tiempo agotado",
+    "errAuth": "Error de auth",
+    "errDns": "Error de DNS",
+    "errRefused": "Conexión rechazada",
+    "errHostKey": "Error de clave",
+    "errUnreachable": "Sin acceso",
+    "errClosed": "Desconectado",
+    "errCommand": "Error de script",
+    "errUnknown": "Error de conexión",
+    "enabled": "Habilitar",
+    "statusDisabled": "Deshabilitado"
+  },
+  "widget": {
+    "menu": {
+      "visible": "Activar",
+      "clickThrough": "Clic transparente",
+      "dataset": "Origen",
+      "layer": "Posición",
+      "opacity": "Transparencia",
+      "scale": "Escala",
+      "config": "Configuración",
+      "rename": "Renombrar",
+      "more": "Más",
+      "refresh": "Actualizar",
+      "newInstance": "Nuevo",
+      "deleteInstance": "Eliminar"
+    },
+    "layer": {
+      "top": "Encima de todo",
+      "desktop": "Escritorio",
+      "wallpaper": "Fondo"
+    },
+    "scale": {
+      "100": "100%",
+      "125": "125%",
+      "150": "150%"
+    }
+  },
+  "license": {
+    "dialogTitle": "Licencia y activación de DeskMonitor",
+    "multiDatasetLockedPrompt": "La prueba gratuita ha terminado y solo se admite 1 origen local. Adquiera una licencia para desbloquear múltiples orígenes de datos.",
+    "statusTrial": "Prueba gratuita de 7 días ({days} día(s) restantes)",
+    "statusExpired": "Prueba finalizada (solo 1 origen local)",
+    "statusPro": "Pro Activo ({key}) · Actualizaciones hasta {date}",
+    "statusOutdated": "Compilación fuera del periodo de actualizaciones ({date})",
+    "statusRevoked": "Licencia revocada o reembolsada",
+    "deviceIdLabel": "ID de dispositivo",
+    "keyLabel": "Clave de licencia (Perpetua · hasta 3 equipos):",
+    "btnActivate": "Activar",
+    "btnDeactivate": "Desvincular",
+    "btnBuy": "Comprar",
+    "btnClose": "Cerrar",
+    "msgWorking": "Conectando al servidor...",
+    "msgActivated": "¡Activado! Múltiples orígenes desbloqueados.",
+    "msgDeactivated": "Equipo desvinculado correctamente.",
+    "errEmptyKey": "Ingrese una clave válida",
+    "errInvalidKey": "Clave no encontrada",
+    "errDeviceLimit": "Límite de 3 dispositivos alcanzado",
+    "errRevoked": "Clave revocada o reembolsada",
+    "errUnbindLimit": "Límite de desvinculación alcanzado",
+    "errNetwork": "No se pudo conectar al servidor",
+    "errSignature": "Error al verificar firma",
+    "errUnknown": "Error en la operación"
+  }
+}

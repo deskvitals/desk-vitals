@@ -1,0 +1,114 @@
+{
+  "lang_name": "简体中文",
+  "app": {
+    "title": "{appName} v{appShortVersion}",
+    "trayTooltip": "{appName} 硬件与网络监控",
+    "about": {
+      "title": "关于 {appName}",
+      "content": "{appName} v{appVersion}\n极简羽毛级硬件与网络监控看板\n\n• 架构：纯底层系统遥测 (Native P/Invoke 驱动)\n• 内存：常驻物理工作集 < 6 MB\n• 硬件：CPU / GPU / RAM / FPS 实时主频、温度与功耗\n• 流量：会话累计、上下行带宽、Top 5 进程实时占用\n\n开源协议：MIT License"
+    },
+    "update": {
+      "title": "{appName} 检查更新",
+      "upToDate": "当前已是最新版本 (v{cur})。",
+      "available": "发现新版本 v{latest}（当前 v{cur}）。\n\n是否前往 GitHub Releases 下载更新？",
+      "noRelease": "GitHub Releases 暂未发布正式版本（当前 v{cur}）。\n\n是否打开 Releases 页面查看？",
+      "failed": "检查更新失败：{err}"
+    }
+  },
+  "tray": {
+    "menu": {
+      "newWidget": "组件",
+      "datasets": "数据源",
+      "newDataset": "新建",
+      "datasetTypeLinuxSsh": "Linux (SSH)",
+      "lang": "语言",
+      "speedUnit": "单位",
+      "unitCompact": "紧凑 (K/s, K)",
+      "unitStandard": "标准 (KB/s, KB)",
+      "unitBits": "比特网速",
+      "settings": "设置",
+      "startup": "自启",
+      "restart": "重启",
+      "logs": "日志",
+      "checkUpdate": "检查更新",
+      "about": "关于",
+      "exit": "退出",
+      "license": "授权与激活"
+    }
+  },
+  "dataset": {
+    "local": "本机",
+    "interval": "频率",
+    "interval500ms": "0.5 秒",
+    "interval1s": "1 秒",
+    "interval2s": "2 秒",
+    "interval5s": "5 秒",
+    "interval10s": "10 秒",
+    "statusInUse": "%zu 个组件使用",
+    "statusUnconfigured": "未配置主机",
+    "statusIdle": "休眠 · 未绑定",
+    "errTimeout": "连接超时",
+    "errAuth": "认证失败",
+    "errDns": "域名解析失败",
+    "errRefused": "拒绝连接",
+    "errHostKey": "密钥校验失败",
+    "errUnreachable": "网络不可达",
+    "errClosed": "连接已断开",
+    "errCommand": "采集异常",
+    "errUnknown": "连接异常",
+    "enabled": "启用",
+    "statusDisabled": "已禁用"
+  },
+  "widget": {
+    "menu": {
+      "visible": "开启",
+      "clickThrough": "点击穿透",
+      "dataset": "数据源",
+      "layer": "位置",
+      "opacity": "透明",
+      "scale": "缩放",
+      "config": "配置",
+      "rename": "重命名",
+      "more": "更多",
+      "refresh": "刷新",
+      "newInstance": "新建",
+      "deleteInstance": "删除"
+    },
+    "layer": {
+      "top": "顶层",
+      "desktop": "桌面",
+      "wallpaper": "桌底"
+    },
+    "scale": {
+      "100": "100%",
+      "125": "125%",
+      "150": "150%"
+    }
+  },
+  "license": {
+    "dialogTitle": "DeskMonitor 授权与激活",
+    "multiDatasetLockedPrompt": "免费版试用结束仅支持一个数据源，若您觉得好用，请购买正版解锁多数据源，感谢您的支持。",
+    "statusTrial": "7 天免费试用中（剩余 {days} 天）",
+    "statusExpired": "免费版试用已结束（当前仅保留本机数据源）",
+    "statusPro": "已激活 Pro（{key}）· 免费更新权益至 {date}",
+    "statusOutdated": "此版本超出免费更新期（权益截止 {date}），请续期或回退旧版",
+    "statusRevoked": "授权已失效或退款，当前仅支持本机数据源",
+    "deviceIdLabel": "本机指纹",
+    "keyLabel": "激活码（买断版 · 每码绑定 3 台设备）：",
+    "btnActivate": "激活",
+    "btnDeactivate": "解绑本机",
+    "btnBuy": "购买正版",
+    "btnClose": "关闭",
+    "msgWorking": "正在连接授权服务器...",
+    "msgActivated": "激活成功！已解锁全部多数据源功能。",
+    "msgDeactivated": "已解绑本机设备。",
+    "errEmptyKey": "请输入有效的激活码",
+    "errInvalidKey": "激活码无效，请检查输入",
+    "errDeviceLimit": "已达 3 台设备绑定上限，请先解绑旧设备",
+    "errRevoked": "该激活码已失效或已退款",
+    "errUnbindLimit": "30 天内换绑次数已达上限",
+    "errNetwork": "无法连接授权服务器，请检查网络",
+    "errSignature": "授权票据签名校验失败",
+    "errUnknown": "操作失败，请稍后重试"
+  }
+}
