@@ -1,0 +1,11 @@
+{
+  "Visible": true,
+  "Layer": 1,
+  "ClickThrough": false,
+  "ScaleFactor": 1.0,
+  "OpacityMode": 20,
+  "Style": "digital",
+  "ShowSeconds": true,
+  "Use24Hour": true,
+  "ShowDate": true
+}

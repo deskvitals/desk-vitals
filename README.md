@@ -55,7 +55,7 @@ desk-monitor/
 │   ├── include/                # WidgetSdk 公开 C++20 头文件（BaseWidget / Primitives / UI / Datasets）
 │   ├── lib/WidgetSdk.lib       # MSVC x64 Release 导入库（运行时由 DeskMonitor 同级 WidgetSdk.dll 提供）
 │   ├── cmake/WidgetPlugin.cmake
-│   └── examples/MinimalWidget/ # 最小可编译插件示例
+│   └── examples/             # 插件示例源码（MinimalWidget / ClockWidget）
 ├── docs/
 │   ├── index.md                # 中文文档总入口（guide/ + dev/）
 │   └── en/                     # English Documentation（guide/ + dev/）
@@ -69,11 +69,11 @@ desk-monitor/
 环境要求：Windows 10/11、CMake ≥ 3.20、Visual Studio 2022+（x64 C++20 工具链）。
 
 ```powershell
-cmake -S sdk/examples/MinimalWidget -B build -A x64
+cmake -S sdk/examples -B build -A x64
 cmake --build build --config Release
 ```
 
-构建完成后，将 `build/Release/widgets/Minimal/` 目录整体拷贝到已安装的 `DeskMonitor.exe` 同级 `widgets/` 目录下并重启客户端，即可加载你的第一个原生桌面组件。
+构建完成后，将 `build/Release/widgets/Minimal/` 或 `build/Release/widgets/Clock/` 目录整体拷贝到已安装的 `DeskMonitor.exe` 同级 `widgets/` 目录下并重启客户端，即可加载示例桌面组件（其中 `ClockWidget` 完整演示了数字/模拟表盘样式切换、秒数显示控制、多语言包与托盘矢量图标绘制）。
 
 更多接入细节与文档请查阅：
 - [官方文档总导航](./docs/index.md)

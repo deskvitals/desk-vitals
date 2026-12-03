@@ -1,0 +1,11 @@
+{
+  "Clock": {
+    "Menu": "Clock",
+    "Style": "Style",
+    "StyleDigital": "Digital",
+    "StyleAnalog": "Analog Dial",
+    "ShowSeconds": "Show Seconds",
+    "Use24Hour": "24-Hour Format",
+    "ShowDate": "Show Date"
+  }
+}

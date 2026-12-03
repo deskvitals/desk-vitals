@@ -1,0 +1,10 @@
+{
+  "id": "Clock",
+  "name": "Clock Widget",
+  "version": "1.0.0",
+  "author": "DeskMonitor Team",
+  "entry": "ClockWidget.dll",
+  "enabled": true,
+  "multiple": true,
+  "description": "支持数字/模拟表盘样式及秒数显示切换的轻量桌面时钟示例插件"
+}
