@@ -2,7 +2,7 @@
 
 > 轻量级原生 Win32 / C++20 桌面硬件、网络与远程服务器监控看板，支持动态插件扩展与声明式图元布局。
 
-**语言 / Language**：简体中文 · [English](./en/index.md)
+**语言 / Language**：简体中文 · [繁體中文](./zh-TW/index.md) · [English](./en/index.md) · [日本語](./ja/index.md) · [한국어](./ko/index.md) · [Deutsch](./de/index.md) · [Español](./es/index.md) · [Português](./pt-BR/index.md) · [Русский](./ru/index.md)
 
 ## 核心特点
 

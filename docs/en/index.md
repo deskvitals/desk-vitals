@@ -2,7 +2,7 @@
 
 > Lightweight native Win32 / C++20 desktop hardware, network, and remote server monitor with dynamic plugin extensions and declarative JSON layouts.
 
-**Language / 语言**：[简体中文](../index.md) · English
+**Language / 语言**：[简体中文](../index.md) · [繁體中文](../zh-TW/index.md) · English · [日本語](../ja/index.md) · [한국어](../ko/index.md) · [Deutsch](../de/index.md) · [Español](../es/index.md) · [Português](../pt-BR/index.md) · [Русский](../ru/index.md)
 
 ## Key Highlights
 
