@@ -64,8 +64,10 @@ public:
 
 protected:
     InitialRect GetInitialRect(int screenW, int screenH) const override {
-        const int initW = (m_style == ClockStyle::Analog) ? 118 : (m_showSeconds ? 168 : 134);
-        const int initH = (m_style == ClockStyle::Analog) ? 118 : (m_showDate ? 56 : 40);
+        const int initW = (m_style == ClockStyle::Analog) ? 116 : (m_showSeconds ? 148 : 116);
+        const int initH = (m_style == ClockStyle::Analog)
+            ? (m_showTitle ? 140 : 114)
+            : (36 + (m_showDate ? 18 : 0) + (m_showTitle ? 18 : 0));
         return InitialRect{ (std::max)(24, screenW - initW - 36), (std::max)(24, screenH / 5), initW, initH };
     }
 
@@ -103,6 +105,7 @@ protected:
         m_showSeconds = cfg.GetBool("ShowSeconds", true);
         m_use24Hour = cfg.GetBool("Use24Hour", true);
         m_showDate = cfg.GetBool("ShowDate", true);
+        m_showTitle = cfg.GetBool("ShowTitle", true);
     }
 
     void OnSaveCustomConfig(Monitor::JsonConfig& cfg) const override {
@@ -110,6 +113,7 @@ protected:
         cfg.SetBool("ShowSeconds", m_showSeconds);
         cfg.SetBool("Use24Hour", m_use24Hour);
         cfg.SetBool("ShowDate", m_showDate);
+        cfg.SetBool("ShowTitle", m_showTitle);
     }
 
     void OnBuildCustomSubmenus(Monitor::MenuBuilder& menu) override {
@@ -134,6 +138,12 @@ protected:
             Redraw();
         }, m_showSeconds);
 
+        menu.AddItem("clock.title", Tr("ShowTitle"), [this]() {
+            m_showTitle = !m_showTitle;
+            SaveWidgetConfig();
+            Redraw();
+        }, m_showTitle);
+
         if (m_style == ClockStyle::Digital) {
             menu.AddItem("clock.24h", Tr("Use24Hour"), [this]() {
                 m_use24Hour = !m_use24Hour;
@@ -154,6 +164,7 @@ private:
     bool m_showSeconds = true;
     bool m_use24Hour = true;
     bool m_showDate = true;
+    bool m_showTitle = true;
     int m_lastMinute = -1;
     int m_lastSecond = -1;
 
@@ -175,24 +186,8 @@ private:
 
     void RenderDigital(const SYSTEMTIME& st) {
         const float scale = (GetScale() < 0.5f) ? 1.0f : GetScale();
-        const int baseW = m_showSeconds
-            ? (m_use24Hour ? 156 : 182)
-            : (m_use24Hour ? 116 : 144);
-        const int baseH = m_showDate ? 58 : 40;
-        const int targetW = static_cast<int>(std::lround(baseW * scale));
-        const int targetH = static_cast<int>(std::lround(baseH * scale));
-
-        int renderW = 0, renderH = 0;
-        Gdiplus::Graphics* g = BeginLayeredFrame(targetW, targetH, renderW, renderH);
-        if (!g) return;
-
-        DrawWidgetBackground(
-            *g,
-            Gdiplus::Rect(0, 0, renderW - 1, renderH - 1),
-            static_cast<int>(std::lround(8.0f * scale)),
-            Gdiplus::Color(255, 22, 26, 38),
-            Gdiplus::Color(255, 12, 16, 24),
-            Gdiplus::Color(220, 56, 72, 102));
+        Gdiplus::Graphics& gM = m_canvas.GetMeasureGraphics();
+        const float uiScale = scale * Monitor::RenderHelper::GetDpiScale(gM);
 
         int displayHour = st.wHour;
         const wchar_t* ampm = L"";
@@ -210,29 +205,96 @@ private:
         }
 
         const Gdiplus::Font* timeFont = Monitor::RenderHelper::GetCachedFont(
-            L"Consolas", (m_showDate ? 15.0f : 14.5f) * scale, Gdiplus::FontStyleBold);
-        Gdiplus::SolidBrush timeBrush(Gdiplus::Color(245, 241, 245, 249));
-        Gdiplus::StringFormat sfCenter;
+            L"Consolas", 14.5f * scale, Gdiplus::FontStyleBold);
+        Gdiplus::StringFormat sfMeasure(Gdiplus::StringFormat::GenericTypographic());
+        sfMeasure.SetFormatFlags(Gdiplus::StringFormatFlagsMeasureTrailingSpaces | Gdiplus::StringFormatFlagsNoWrap);
+
+        const wchar_t* sampleTime = m_showSeconds
+            ? (m_use24Hour ? L"88:88:88" : L"88:88:88 PM")
+            : (m_use24Hour ? L"88:88" : L"88:88 PM");
+        Gdiplus::RectF bTime, bSampleTime;
+        gM.MeasureString(timeBuf, -1, timeFont, Gdiplus::PointF(0, 0), &sfMeasure, &bTime);
+        gM.MeasureString(sampleTime, -1, timeFont, Gdiplus::PointF(0, 0), &sfMeasure, &bSampleTime);
+        float maxW = (std::max)(bTime.Width, bSampleTime.Width);
+        const float timeH = (std::max)(bTime.Height, timeFont->GetHeight(&gM));
+
+        wchar_t dateBuf[48]{};
+        const Gdiplus::Font* dateFont = Monitor::RenderHelper::GetCachedFont(
+            L"Segoe UI", 8.0f * scale, Gdiplus::FontStyleRegular);
+        float dateH = 0.0f;
+        if (m_showDate) {
+            GetDateFormatW(LOCALE_USER_DEFAULT, DATE_SHORTDATE, &st, nullptr, dateBuf, 48);
+            Gdiplus::RectF bDate;
+            gM.MeasureString(dateBuf, -1, dateFont, Gdiplus::PointF(0, 0), &sfMeasure, &bDate);
+            maxW = (std::max)(maxW, bDate.Width);
+            dateH = (std::max)(bDate.Height, dateFont->GetHeight(&gM));
+        }
+
+        std::wstring titleText;
+        const Gdiplus::Font* titleFont = Monitor::RenderHelper::GetCachedFont(
+            L"Microsoft YaHei", 7.75f * scale, Gdiplus::FontStyleRegular);
+        float titleH = 0.0f;
+        if (m_showTitle) {
+            titleText = GetMenuLabel();
+            Gdiplus::RectF bTitle;
+            gM.MeasureString(titleText.c_str(), -1, titleFont, Gdiplus::PointF(0, 0), &sfMeasure, &bTitle);
+            maxW = (std::max)(maxW, bTitle.Width);
+            titleH = (std::max)(bTitle.Height, titleFont->GetHeight(&gM));
+        }
+
+        const float padX = 12.0f * uiScale;
+        const float padY = 7.0f * uiScale;
+        const float subGap = 2.0f * uiScale;
+        const float titleGap = m_showDate ? (2.5f * uiScale) : (3.0f * uiScale);
+        float contentH = timeH;
+        if (m_showDate) contentH += subGap + dateH;
+        if (m_showTitle) contentH += titleGap + titleH;
+
+        const int targetW = static_cast<int>(std::ceil(maxW + padX * 2.0f));
+        const int targetH = static_cast<int>(std::ceil(contentH + padY * 2.0f));
+
+        int renderW = 0, renderH = 0;
+        Gdiplus::Graphics* g = BeginLayeredFrame(targetW, targetH, renderW, renderH);
+        if (!g) return;
+
+        DrawWidgetBackground(
+            *g,
+            Gdiplus::Rect(0, 0, renderW - 1, renderH - 1),
+            static_cast<int>(std::lround(8.0f * uiScale)),
+            Gdiplus::Color(255, 22, 26, 38),
+            Gdiplus::Color(255, 12, 16, 24),
+            Gdiplus::Color(220, 56, 72, 102));
+
+        Gdiplus::StringFormat sfCenter(Gdiplus::StringFormat::GenericTypographic());
+        sfCenter.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
         sfCenter.SetAlignment(Gdiplus::StringAlignmentCenter);
         sfCenter.SetLineAlignment(Gdiplus::StringAlignmentCenter);
 
-        const float padY = m_showDate ? (6.0f * scale) : 0.0f;
-        const float timeH = m_showDate ? (30.0f * scale) : static_cast<float>(renderH);
+        float curY = padY;
+        Gdiplus::SolidBrush timeBrush(Gdiplus::Color(245, 241, 245, 249));
         g->DrawString(
             timeBuf, -1, timeFont,
-            Gdiplus::RectF(0.0f, padY, static_cast<float>(renderW), timeH),
+            Gdiplus::RectF(0.0f, curY, static_cast<float>(renderW), timeH),
             &sfCenter, &timeBrush);
+        curY += timeH;
 
         if (m_showDate) {
-            wchar_t dateBuf[48]{};
-            GetDateFormatW(LOCALE_USER_DEFAULT, DATE_SHORTDATE, &st, nullptr, dateBuf, 48);
-            const Gdiplus::Font* dateFont = Monitor::RenderHelper::GetCachedFont(
-                L"Segoe UI", 8.2f * scale, Gdiplus::FontStyleRegular);
-            Gdiplus::SolidBrush dateBrush(Gdiplus::Color(210, 41, 182, 246));
+            curY += subGap;
+            Gdiplus::SolidBrush dateBrush(Gdiplus::Color(215, 41, 182, 246));
             g->DrawString(
                 dateBuf, -1, dateFont,
-                Gdiplus::RectF(0.0f, 33.0f * scale, static_cast<float>(renderW), 18.0f * scale),
+                Gdiplus::RectF(0.0f, curY, static_cast<float>(renderW), dateH),
                 &sfCenter, &dateBrush);
+            curY += dateH;
+        }
+
+        if (m_showTitle) {
+            curY += titleGap;
+            Gdiplus::SolidBrush titleBrush(Gdiplus::Color(195, 165, 176, 198));
+            g->DrawString(
+                titleText.c_str(), -1, titleFont,
+                Gdiplus::RectF(0.0f, curY, static_cast<float>(renderW), titleH),
+                &sfCenter, &titleBrush);
         }
 
         CommitLayeredFrame();
@@ -240,17 +302,42 @@ private:
 
     void RenderAnalog(const SYSTEMTIME& st) {
         const float scale = (GetScale() < 0.5f) ? 1.0f : GetScale();
-        const int side = static_cast<int>(std::lround(118.0f * scale));
+        Gdiplus::Graphics& gM = m_canvas.GetMeasureGraphics();
+        const float uiScale = scale * Monitor::RenderHelper::GetDpiScale(gM);
+        const float dialSide = 114.0f * uiScale;
+
+        std::wstring titleText;
+        const Gdiplus::Font* titleFont = Monitor::RenderHelper::GetCachedFont(
+            L"Microsoft YaHei", 7.75f * scale, Gdiplus::FontStyleRegular);
+        float pillW = 0.0f;
+        float pillH = 0.0f;
+        const float titleGap = 3.5f * uiScale;
+        const float bottomPad = 2.0f * uiScale;
+        if (m_showTitle) {
+            titleText = GetMenuLabel();
+            Gdiplus::StringFormat sfMeasure(Gdiplus::StringFormat::GenericTypographic());
+            sfMeasure.SetFormatFlags(Gdiplus::StringFormatFlagsMeasureTrailingSpaces | Gdiplus::StringFormatFlagsNoWrap);
+            Gdiplus::RectF bTitle;
+            gM.MeasureString(titleText.c_str(), -1, titleFont, Gdiplus::PointF(0, 0), &sfMeasure, &bTitle);
+            const float titleH = (std::max)(bTitle.Height, titleFont->GetHeight(&gM));
+            pillW = bTitle.Width + 16.0f * uiScale;
+            pillH = titleH + 5.0f * uiScale;
+        }
+
+        const int targetW = static_cast<int>(std::ceil((std::max)(dialSide, pillW + 6.0f * uiScale)));
+        const int targetH = m_showTitle
+            ? static_cast<int>(std::ceil(dialSide + titleGap + pillH + bottomPad))
+            : static_cast<int>(std::ceil(dialSide));
 
         int renderW = 0, renderH = 0;
-        Gdiplus::Graphics* g = BeginLayeredFrame(side, side, renderW, renderH);
+        Gdiplus::Graphics* g = BeginLayeredFrame(targetW, targetH, renderW, renderH);
         if (!g) return;
 
-        const float minSide = static_cast<float>((std::min)(renderW, renderH));
         const float cx = renderW * 0.5f;
-        const float cy = renderH * 0.5f;
-        const float radius = minSide * 0.45f;
+        const float cy = dialSide * 0.5f;
+        const float radius = dialSide * 0.45f;
         const BYTE bgAlpha = Monitor::RenderHelper::OpacityToAlpha(GetOpacityMode());
+        const BYTE rimAlpha = static_cast<BYTE>((std::max)(80, static_cast<int>(bgAlpha)));
 
         // 表盘底色（受全局透明度控制，刻度与指针始终清晰可读）
         if (bgAlpha > 0) {
@@ -261,8 +348,7 @@ private:
                 Gdiplus::Color(bgAlpha, 12, 16, 24));
             g->FillEllipse(&dialBrush, cx - radius, cy - radius, radius * 2.0f, radius * 2.0f);
 
-            const BYTE rimAlpha = static_cast<BYTE>((std::max)(80, static_cast<int>(bgAlpha)));
-            Gdiplus::Pen rimPen(Gdiplus::Color(rimAlpha, 72, 92, 128), (std::max)(1.2f, 1.4f * scale));
+            Gdiplus::Pen rimPen(Gdiplus::Color(rimAlpha, 72, 92, 128), (std::max)(1.2f, 1.4f * uiScale));
             g->DrawEllipse(&rimPen, cx - radius, cy - radius, radius * 2.0f, radius * 2.0f);
         }
 
@@ -275,7 +361,7 @@ private:
             const float rInner = radius * (major ? 0.72f : 0.80f);
             Gdiplus::Pen tickPen(
                 major ? Gdiplus::Color(235, 226, 232, 240) : Gdiplus::Color(160, 148, 163, 184),
-                (major ? 1.8f : 1.1f) * scale);
+                (major ? 1.8f : 1.1f) * uiScale);
             tickPen.SetStartCap(Gdiplus::LineCapRound);
             tickPen.SetEndCap(Gdiplus::LineCapRound);
             g->DrawLine(
@@ -302,18 +388,46 @@ private:
         };
 
         // 时针、分针
-        drawHand(hourVal * 30.0f, 0.50f, 0.10f, 2.8f * scale, Gdiplus::Color(245, 241, 245, 249));
-        drawHand(minVal * 6.0f, 0.72f, 0.12f, 2.0f * scale, Gdiplus::Color(245, 203, 213, 225));
+        drawHand(hourVal * 30.0f, 0.50f, 0.10f, 2.8f * uiScale, Gdiplus::Color(245, 241, 245, 249));
+        drawHand(minVal * 6.0f, 0.72f, 0.12f, 2.0f * uiScale, Gdiplus::Color(245, 203, 213, 225));
 
         // 可选秒针
         if (m_showSeconds) {
-            drawHand(static_cast<float>(st.wSecond) * 6.0f, 0.80f, 0.18f, 1.3f * scale, Gdiplus::Color(245, 41, 182, 246));
+            drawHand(static_cast<float>(st.wSecond) * 6.0f, 0.80f, 0.18f, 1.3f * uiScale, Gdiplus::Color(245, 41, 182, 246));
         }
 
         // 中心轴点
-        const float capR = 3.0f * scale;
+        const float capR = 3.0f * uiScale;
         Gdiplus::SolidBrush capBrush(Gdiplus::Color(255, 41, 182, 246));
         g->FillEllipse(&capBrush, cx - capR, cy - capR, capR * 2.0f, capR * 2.0f);
+
+        // 表盘下方标题标签
+        if (m_showTitle) {
+            const float pillX = (static_cast<float>(renderW) - pillW) * 0.5f;
+            const float pillY = dialSide + titleGap;
+            if (bgAlpha > 0) {
+                const INT pX = static_cast<INT>(std::lround(pillX));
+                const INT pY = static_cast<INT>(std::lround(pillY));
+                const INT pW = (std::max)(2, static_cast<INT>(std::lround(pillW)));
+                const INT pH = (std::max)(2, static_cast<INT>(std::lround(pillH)));
+                Monitor::RenderHelper::DrawCardBackground(
+                    *g, Gdiplus::Rect(pX, pY, pW - 1, pH - 1),
+                    (std::max)(2, pH / 2), bgAlpha,
+                    Gdiplus::Color(255, 22, 26, 38),
+                    Gdiplus::Color(255, 12, 16, 24),
+                    Gdiplus::Color(rimAlpha, 72, 92, 128),
+                    1.0f);
+            }
+            Gdiplus::StringFormat sfCenter(Gdiplus::StringFormat::GenericTypographic());
+            sfCenter.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
+            sfCenter.SetAlignment(Gdiplus::StringAlignmentCenter);
+            sfCenter.SetLineAlignment(Gdiplus::StringAlignmentCenter);
+            Gdiplus::SolidBrush titleBrush(Gdiplus::Color(225, 208, 218, 236));
+            g->DrawString(
+                titleText.c_str(), -1, titleFont,
+                Gdiplus::RectF(pillX, pillY, pillW, pillH),
+                &sfCenter, &titleBrush);
+        }
 
         CommitLayeredFrame();
     }

@@ -33,6 +33,11 @@
           "type": "boolean",
           "default": true,
           "description": "デジタル時計の下に現在の日付を表示するかどうか。"
+        },
+        "ShowTitle": {
+          "type": "boolean",
+          "default": true,
+          "description": "時計の下にウィジェットのタイトル（カスタム名を含む）を表示するかどうか。"
         }
       }
     }

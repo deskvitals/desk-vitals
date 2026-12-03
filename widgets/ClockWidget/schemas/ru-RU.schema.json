@@ -33,6 +33,11 @@
           "type": "boolean",
           "default": true,
           "description": "Показывать ли текущую дату под цифровыми часами."
+        },
+        "ShowTitle": {
+          "type": "boolean",
+          "default": true,
+          "description": "Показывать ли заголовок виджета (включая пользовательское имя) под часами."
         }
       }
     }

@@ -33,6 +33,11 @@
           "type": "boolean",
           "default": true,
           "description": "Ob das aktuelle Datum unter der Digitaluhr angezeigt wird."
+        },
+        "ShowTitle": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ob der Widget-Titel (einschließlich benutzerdefiniertem Namen) unter der Uhr angezeigt wird."
         }
       }
     }

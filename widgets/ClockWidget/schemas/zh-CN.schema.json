@@ -33,6 +33,11 @@
           "type": "boolean",
           "default": true,
           "description": "数字时钟下方是否显示当前日期。"
+        },
+        "ShowTitle": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否在时钟下方显示组件标题（含自定义重命名标题）。"
         }
       }
     }

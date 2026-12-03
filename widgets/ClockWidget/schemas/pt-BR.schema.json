@@ -33,6 +33,11 @@
           "type": "boolean",
           "default": true,
           "description": "Define se a data atual é exibida abaixo do relógio digital."
+        },
+        "ShowTitle": {
+          "type": "boolean",
+          "default": true,
+          "description": "Define se o título do widget (incluindo nome personalizado) será exibido abaixo do relógio."
         }
       }
     }

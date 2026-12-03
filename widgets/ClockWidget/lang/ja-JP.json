@@ -5,5 +5,6 @@
   "StyleAnalog": "アナログ文字盤",
   "ShowSeconds": "秒を表示",
   "Use24Hour": "24時間表示",
-  "ShowDate": "日付を表示"
+  "ShowDate": "日付を表示",
+  "ShowTitle": "タイトルを表示"
 }

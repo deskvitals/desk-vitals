@@ -33,6 +33,11 @@
           "type": "boolean",
           "default": true,
           "description": "數位時鐘下方是否顯示目前日期。"
+        },
+        "ShowTitle": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否在時鐘下方顯示元件標題（含自訂重新命名標題）。"
         }
       }
     }

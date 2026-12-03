@@ -5,5 +5,6 @@
   "StyleAnalog": "Analoges Zifferblatt",
   "ShowSeconds": "Sekunden anzeigen",
   "Use24Hour": "24-Stunden-Format",
-  "ShowDate": "Datum anzeigen"
+  "ShowDate": "Datum anzeigen",
+  "ShowTitle": "Titel anzeigen"
 }

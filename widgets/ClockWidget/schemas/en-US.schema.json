@@ -33,6 +33,11 @@
           "type": "boolean",
           "default": true,
           "description": "Whether to display the current date under the digital clock."
+        },
+        "ShowTitle": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to show the widget title (including custom renamed title) below the clock."
         }
       }
     }

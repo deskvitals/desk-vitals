@@ -7,5 +7,6 @@
   "Style": "digital",
   "ShowSeconds": true,
   "Use24Hour": true,
-  "ShowDate": true
+  "ShowDate": true,
+  "ShowTitle": true
 }

@@ -33,6 +33,11 @@
           "type": "boolean",
           "default": true,
           "description": "디지털 시계 아래에 현재 날짜를 표시할지 여부입니다."
+        },
+        "ShowTitle": {
+          "type": "boolean",
+          "default": true,
+          "description": "시계 아래에 위젯 제목(사용자 지정 이름 포함)을 표시할지 여부입니다."
         }
       }
     }
