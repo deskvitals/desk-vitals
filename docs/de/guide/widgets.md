@@ -1,6 +1,6 @@
 # Integrierte Widgets
 
-DeskMonitor wird mit fünf integrierten Widgets ausgeliefert, die jeweils das Erstellen mehrerer Instanzen unterstützen. So können Sie mehrere Karten gleichzeitig platzieren und sie mit dem lokalen Rechner oder verschiedenen Remote-Servern verknüpfen. Standardmäßig zeigen Widgets ihren Instanznamen an (z. B. `Status_1`, `Traffic_1`, `Disk_1`, `Table_1`) oder Ihren benutzerdefinierten `"Name"`, falls Sie ihn umbenannt haben.
+DeskMonitor wird mit sechs integrierten Widgets ausgeliefert, die jeweils das Erstellen mehrerer Instanzen unterstützen. So können Sie mehrere Karten gleichzeitig platzieren und sie mit dem lokalen Rechner oder verschiedenen Remote-Servern verknüpfen. Standardmäßig zeigen Widgets ihren Instanznamen an (z. B. `Status_1`, `Traffic_1`, `Disk_1`, `Table_1`) oder Ihren benutzerdefinierten `"Name"`, falls Sie ihn umbenannt haben.
 
 ---
 
@@ -72,9 +72,21 @@ Interaktive schwebende Speicherkugel auf Basis der Klick-/Zieh-Unterscheidung vo
 - Abonniert ausschließlich lokales `MetricField::Ram` und passt die Farbe des äußeren Fortschrittsbogens dynamisch an die Speicherauslastung an.
 - Ziehen Sie die Kugel an einer beliebigen Stelle zum Verschieben; ein einzelner Klick oder die Auswahl von **Boost Now** startet die Raketenanimation und reduziert ruhende Working Sets zugänglicher Benutzersitzungs-Prozesse.
 
+- **Rand-Andocken & Gedrückthalten-Aufladung**: Ziehen Sie die Kugel an den linken, rechten oder oberen Bildschirmrand, um sie automatisch anzudocken; im Leerlauf klappt sie zu einer kompakten Kapsel mit RAM-`%` und Auslastungsbalken ein. Beim Überfahren fährt sie aus; Gedrückthalten lädt einen Doppelschockwellen-Start auf.
+
 ---
 
-## 6. Gemeinsames Erscheinungsbild & Fensterebenen
+## 6. Uhr-Widget (`Clock`)
+
+Leichtgewichtige Desktop- und Weltuhr mit Multi-Instanz-Unterstützung für parallele Zeitzonenvergleiche.
+
+- **Stilwechsel**: Umschalten zwischen **Digital** und **Analog-Zifferblatt**.
+- **Weltzeitzonen**: Das Untermenü **Zeitzone** bietet **Systemzeit folgen** sowie 15 gängige Weltstädte mit automatischer Sommerzeit (DST) sowie optionale feste `"UTC±H(:MM)"`-Offsets per JSON.
+- **Anzeigeoptionen**: **Sekunden**, **Wochentag**, **Titel**, **24-Stunden-Format** und **Datum** lassen sich einzeln ein- oder ausblenden.
+
+---
+
+## 7. Gemeinsames Erscheinungsbild & Fensterebenen
 
 Alle Widgets teilen sich einen einheitlichen Satz von Darstellungssteuerelementen:
 

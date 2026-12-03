@@ -1,6 +1,6 @@
 # Widgets integrados
 
-DeskMonitor incluye cinco widgets integrados, cada uno compatible con la creación de múltiples instancias para que puedas colocar varias tarjetas simultáneamente y vincularlas al equipo local o a distintos servidores remotos. De forma predeterminada, los widgets muestran su nombre de instancia (como `Status_1`, `Traffic_1`, `Disk_1`, `Table_1`), o tu `"Name"` personalizado si los renombras.
+DeskMonitor incluye seis widgets integrados, cada uno compatible con la creación de múltiples instancias para que puedas colocar varias tarjetas simultáneamente y vincularlas al equipo local o a distintos servidores remotos. De forma predeterminada, los widgets muestran su nombre de instancia (como `Status_1`, `Traffic_1`, `Disk_1`, `Table_1`), o tu `"Name"` personalizado si los renombras.
 
 ---
 
@@ -72,9 +72,21 @@ Esfera flotante interactiva de memoria construida con diferenciación de clic/ar
 - Se suscribe únicamente al `MetricField::Ram` local, actualizando dinámicamente el color de su arco de progreso exterior según la presión de memoria.
 - Arrastra cualquier parte de la esfera para moverla; haz un solo clic o elige **Boost Now** para lanzar la animación del cohete y recortar los conjuntos de trabajo inactivos de los procesos accesibles en la sesión del usuario.
 
+- **Acoplamiento en bordes y carga prolongada**: Arrastra la esfera cerca del borde izquierdo, derecho o superior para acoplarla automáticamente; en reposo se pliega en una minicápsula con el `%` de RAM y barra de carga. Se despliega al pasar el cursor y al mantener pulsado carga un lanzamiento con doble onda expansiva.
+
 ---
 
-## 6. Apariencia común y capas de ventana
+## 6. Widget de reloj (`Clock`)
+
+Reloj de escritorio ligero con soporte multiinstancia para comparar horarios de distintas ciudades.
+
+- **Cambio de estilo**: Alterna entre modo **Digital** y **Esfera analógica**.
+- **Zonas horarias globales**: El submenú **Zona horaria** incluye **Seguir al sistema** y 15 ciudades populares con horario de verano automático, además de desplazamientos fijos `"UTC±H(:MM)"` en JSON.
+- **Opciones de visualización**: Activa o desactiva de forma independiente **Segundos**, **Día de la semana**, **Título**, **Formato 24 h** y **Fecha**.
+
+---
+
+## 7. Apariencia común y capas de ventana
 
 Todos los widgets comparten un conjunto coherente de controles de apariencia:
 

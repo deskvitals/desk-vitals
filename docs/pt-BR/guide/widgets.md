@@ -1,6 +1,6 @@
 # Widgets integrados
 
-O DeskMonitor traz cinco widgets integrados, todos com suporte à criação de múltiplas instâncias para que você posicione vários cartões ao mesmo tempo e os vincule à máquina local ou a diferentes servidores remotos. Por padrão, os widgets exibem o nome da instância (como `Status_1`, `Traffic_1`, `Disk_1`, `Table_1`), ou o seu `"Name"` personalizado caso você os renomeie.
+O DeskMonitor traz seis widgets integrados, todos com suporte à criação de múltiplas instâncias para que você posicione vários cartões ao mesmo tempo e os vincule à máquina local ou a diferentes servidores remotos. Por padrão, os widgets exibem o nome da instância (como `Status_1`, `Traffic_1`, `Disk_1`, `Table_1`), ou o seu `"Name"` personalizado caso você os renomeie.
 
 ---
 
@@ -72,9 +72,21 @@ Esfera flutuante interativa de memória construída com diferenciação entre cl
 - Assina apenas o `MetricField::Ram` local, atualizando dinamicamente a cor do arco de progresso externo conforme a pressão de memória.
 - Arraste qualquer ponto da esfera para movê-la; dê um clique simples ou escolha **Boost Now** para disparar a animação do foguete e reduzir conjuntos de trabalho ociosos dos processos acessíveis na sessão do usuário.
 
+- **Acoplamento nas bordas e carga por pressão**: Arraste a esfera para perto da borda esquerda, direita ou superior para acoplar automaticamente; em repouso, ela se recolhe em uma minicápsula com o `%` de RAM e barra de carga, expande ao passar o cursor e suporta manter pressionado para lançamento com onda de choque dupla.
+
 ---
 
-## 6. Aparência comum e camadas de janela
+## 6. Widget de relógio (`Clock`)
+
+Relógio de mesa leve com suporte a múltiplas instâncias para comparar fusos horários lado a lado.
+
+- **Alternância de estilo**: Alterne entre **Digital** e **Mostrador analógico**.
+- **Fusos horários globais**: O submenu **Fuso horário** oferece **Seguir o sistema** e 15 cidades populares com horário de verão automático, além de deslocamentos fixos `"UTC±H(:MM)"` via JSON.
+- **Controles de exibição**: Ative ou desative separadamente **Segundos**, **Dia da semana**, **Título**, **Formato 24 horas** e **Data**.
+
+---
+
+## 7. Aparência comum e camadas de janela
 
 Todos os widgets compartilham um conjunto consistente de controles de aparência:
 

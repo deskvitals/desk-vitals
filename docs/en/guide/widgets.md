@@ -1,6 +1,6 @@
 # Built-in Widgets
 
-DeskMonitor ships with five built-in widgets, each supporting multi-instance creation so you can place multiple cards simultaneously and bind them to local or different remote servers. By default, widgets show their instance name (such as `Status_1`, `Traffic_1`, `Disk_1`, `Table_1`), or your custom `"Name"` if renamed.
+DeskMonitor ships with six built-in widgets, each supporting multi-instance creation so you can place multiple cards simultaneously and bind them to local or different remote servers. By default, widgets show their instance name (such as `Status_1`, `Traffic_1`, `Disk_1`, `Table_1`), or your custom `"Name"` if renamed.
 
 ---
 
@@ -72,9 +72,21 @@ Interactive floating memory orb built with `BaseWidget` click/drag differentiati
 - Subscribes solely to local `MetricField::Ram`, updating its outer progress arc color dynamically with memory pressure.
 - Drag anywhere on the orb to move it; single-click or choose **Boost Now** to launch the rocket animation and trim idle working sets across accessible user-session processes.
 
+- **Auto-Dock Edge Pill & Long-Press Charge**: Drag near the left, right, or top screen edge to snap automatically; when idle, it collapses into a compact edge pill showing live RAM `%` and a load-colored bar, slides out on hover, and supports long-press charging for a dual-ring shockwave launch.
+
 ---
 
-## 6. Common Appearance & Window Layers
+## 6. Clock Widget (`Clock`)
+
+Lightweight desktop clock and world-time widget with multi-instance support for comparing multiple cities side-by-side.
+
+- **Style Switch**: Toggle between **Digital** display and **Analog Dial** styles.
+- **Curated World Time Zones**: The **Time Zone** submenu offers **Follow System** plus 15 popular global cities with automatic Windows DST handling, or custom `"UTC±H(:MM)"` offsets in JSON config.
+- **Display Controls**: Independently toggle **Seconds**, **Weekday** (centered in the lower half of the analog dial or appended in digital mode), **Title**, **24-Hour Format**, and **Date**.
+
+---
+
+## 7. Common Appearance & Window Layers
 
 All widgets share a consistent set of appearance controls:
 
