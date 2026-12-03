@@ -1,16 +1,49 @@
-# DeskMonitor Plugin SDK & Documentation
+# DeskMonitor
 
-> `DeskMonitor` 官方文档中心、多语言资源与 JSON Schema，以及第三方原生 C++20 插件开发套件（`WidgetSdk` 公开头文件、导入库与最小示例，不含闭源宿主及运行时内部源码）。
+> 极轻量原生 Win32 / C++20 桌面硬件、网络与远程服务器监控看板 —— 同时提供第三方原生插件开发套件（`WidgetSdk`）、官方使用与开发文档及 9 语种生态资源。
 
-## 仓库定位（三仓拆分）
+[下载安装版 / 绿色版 (Releases)](https://github.com/halo-apps/desk-monitor/releases) · [问题反馈与建议 (Issues)](https://github.com/halo-apps/desk-monitor/issues) · [文档中心](./docs/index.md) · [插件开发入门](./docs/dev/quick-start-plugin.md)
 
-- **`desk-monitor`（本仓库，公开 MIT）**：
-  - `sdk/`：插件开发套件（公开 ABI/基础库头文件 `include/`、导入库 `lib/WidgetSdk.lib`、`cmake/WidgetPlugin.cmake` 与最小示例 `examples/MinimalWidget/`）
-  - `docs/`：官方用户手册与插件开发指南
-  - `lang/` & `schemas/`：9 国语言基础资源包与配置 JSON Schema（欢迎社区提交翻译与校对 PR）
-  - 同时作为 GitHub Releases 官方安装包 / 绿色版的公开发布仓库。
-- **`desk-monitor-app`（私有仓库）**：Windows 主程序（`DeskMonitor.exe`）、`WidgetSdk.dll` 运行时实现、本机/SSH 遥测采集器、五大内置挂件与商业授权模块。
-- **`desk-monitor-web`（私有仓库）**：官网前端（Astro）与授权/支付服务端（Cloudflare Workers + Hono + D1）。
+---
+
+## 仓库定位说明
+
+**本仓库是 `DeskMonitor` 对外公开的官方产品主页与开发者生态仓库**，承载：
+- **官方软件发布与反馈**：[Releases](https://github.com/halo-apps/desk-monitor/releases) 安装包/绿色版分发、客户端内置更新检测目标，以及 [Issues](https://github.com/halo-apps/desk-monitor/issues) 用户反馈与需求追踪；
+- **插件开发套件（`sdk/`，MIT）**：面向第三方 C++20 插件开发者的 `WidgetSdk` 公开头文件、`WidgetSdk.lib`、`WidgetPlugin.cmake` 与最小示例插件 `MinimalWidget`；
+- **文档与本地化生态（`docs/`、`lang/`、`schemas/`）**：官方用户指南、开发者文档、9 语种翻译资源与 JSON Schema（欢迎社区提交翻译校对与文档 PR）。
+
+> [!NOTE]
+> `DeskMonitor.exe` 桌面客户端主程序、本机采集器、五大内置挂件与授权模块在私有仓库维护；本公开仓库仅分发公共插件 SDK、示例、文档与语言包，**不包含闭源客户端及运行时内部源码**。
+
+---
+
+## 核心特性
+
+- **原生极致轻量，告别冗余驻留开销**
+  纯 Win32 API + GDI+ 分层窗口实现（壁纸层按需加载 DirectComposition），无 Electron / WebView 运行时负担，日常常驻物理内存极低。
+- **按需采集（`MetricField` 订阅调度）**
+  每个组件仅向数据源申报当前展示的指标字段；隐藏组件或取消勾选某个子维度（如关闭 FPS 或 Top 5 进程监控）时，后台对应采集器立即停用。
+- **本机监控 + 多台 Linux SSH 远端主机**
+  内置 Windows 本机采集器，同时支持挂载多个 `Linux (SSH)` 远端主机数据源，支持自定义采样周期、独立启用/禁用开关与一键刷新。
+- **五大内置桌面组件（支持多实例、任意拖拽、样式裁剪与自定义 JSON 布局）**
+  - **状态（Status）**：提供默认 HUD 条、极简科技单行（Tech）、进度条卡片（Card）三种样式，支持 GPU / FPS / CPU / 内存 / 磁盘 / 网速子维度按需开关；
+  - **流量（Traffic）**：本机或远端实时上下行速率、会话累计流量与 Top 5 进程带宽排行（支持单实例独立清零会话基线）；
+  - **磁盘（Disk）**：磁盘读写速度、会话累计吞吐与 Top 5 进程磁盘 I/O 排行；
+  - **总览（Table）**：多数据源同框对比表格，支持排序与全局/实例级自定义列；
+  - **内存加速（Booster）**：极简桌面加速球，点击释放闲置进程工作集并触发矢量动画反馈。
+- **三层桌面兼容与多场景细节**
+  - 支持 **顶层**（可稳固停靠任务栏且全屏/游戏自动避让）、**桌面**（位于桌面图标之上、普通窗口之下）、**壁纸**（嵌入桌面图标之下）三层切换；
+  - 支持鼠标点击穿透、9 国语言无缝切换（简/繁中文、English、日本語、한국어、Русский、Deutsch、Español、Português）及编辑器 `$schema` 智能提示。
+
+---
+
+## 获取客户端与授权说明
+
+- **下载体验**：前往 [GitHub Releases](https://github.com/halo-apps/desk-monitor/releases) 下载最新版本（Windows 10/11 x64）。
+- **免费与 Pro 权益**：
+  - 官网安装版 / 绿色版内置 **7 天全功能试用**（开放多数据源与全部组件能力）；
+  - 试用到期后，**本机核心硬件与流量监测永久免费保留**；如需持续启用多台 Linux SSH 远端数据源，可在软件托盘菜单「**授权与激活**」或官网购买一次买断授权（含 1 年免费更新权益与永久回退保障，最多绑定 3 台设备）。
 
 ---
 
@@ -19,27 +52,34 @@
 ```text
 desk-monitor/
 ├── sdk/
-│   ├── include/                # WidgetSdk 公开 C++ 头文件（IWidget / BaseWidget / Primitives / UI / Datasets）
-│   ├── lib/WidgetSdk.lib       # MSVC x64 Release 导入库（运行时由宿主 DeskMonitor 同级的 WidgetSdk.dll 提供）
+│   ├── include/                # WidgetSdk 公开 C++20 头文件（BaseWidget / Primitives / UI / Datasets）
+│   ├── lib/WidgetSdk.lib       # MSVC x64 Release 导入库（运行时由 DeskMonitor 同级 WidgetSdk.dll 提供）
 │   ├── cmake/WidgetPlugin.cmake
 │   └── examples/MinimalWidget/ # 最小可编译插件示例
-├── docs/                       # 使用说明书（guide/）与插件开发文档（dev/）
-├── lang/                       # 9 语种界面文案基准包
+├── docs/
+│   ├── guide/                  # 用户使用说明书（快速上手、内置组件、数据源、高级配置）
+│   └── dev/                    # 插件开发文档（架构契约、SDK 接口、声明式 JSON 图元规范）
+├── lang/                       # 9 语种界面基准资源包
 ├── schemas/                    # 9 语种配置文件 JSON Schema
-└── LICENSE                     # MIT License
+└── LICENSE                     # MIT License（适用于本公开仓库内容）
 ```
 
 ---
 
-## 快速编译示例插件
+## 第三方插件开发快速开始
 
-前置要求：Windows 10/11、CMake ≥ 3.20、Visual Studio 2022（x64 C++20 工具链）。
+环境要求：Windows 10/11、CMake ≥ 3.20、Visual Studio 2022+（x64 C++20 工具链）。
 
 ```powershell
 cmake -S sdk/examples/MinimalWidget -B build -A x64
 cmake --build build --config Release
 ```
 
-编译产物位于 `build/Release/widgets/Minimal/`，将其整体复制到已安装的 `DeskMonitor.exe` 同级 `widgets/` 目录下并重启客户端即可加载测试。
+构建完成后，将 `build/Release/widgets/Minimal/` 目录整体拷贝到已安装的 `DeskMonitor.exe` 同级 `widgets/` 目录下并重启客户端，即可加载你的第一个原生桌面组件。
 
-详细接入步骤请阅读 [docs/dev/quick-start-plugin.md](./docs/dev/quick-start-plugin.md) 与 [docs/index.md](./docs/index.md)。
+更多接入细节与文档请查阅：
+- [官方文档总导航](./docs/index.md)
+- [快速上手与日常操作](./docs/guide/quick-start.md)
+- [内置组件详细说明](./docs/guide/widgets.md)
+- [插件开发快速入门](./docs/dev/quick-start-plugin.md)
+- [WidgetSdk 接口参考](./docs/dev/api-reference.md)
