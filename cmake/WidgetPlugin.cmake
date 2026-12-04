@@ -13,10 +13,32 @@ function(widget_add_plugin WIDGET_ID TARGET_NAME)
     add_library(${TARGET_NAME} SHARED ${ARG_SOURCES})
     target_compile_features(${TARGET_NAME} PUBLIC cxx_std_20)
     target_include_directories(${TARGET_NAME} PRIVATE "${WIDGET_SDK_ROOT}/include")
-    target_link_libraries(${TARGET_NAME} PRIVATE
-        "${WIDGET_SDK_ROOT}/lib/WidgetSdk.lib"
-        user32 gdi32 gdiplus ${ARG_EXTRA_LIBS}
-    )
+    if (WIN32)
+        target_link_libraries(${TARGET_NAME} PRIVATE
+            "${WIDGET_SDK_ROOT}/lib/WidgetSdk.lib"
+            ${ARG_EXTRA_LIBS}
+        )
+    elseif (APPLE)
+        target_link_libraries(${TARGET_NAME} PRIVATE
+            "${WIDGET_SDK_ROOT}/lib/libWidgetSdk.dylib"
+            ${ARG_EXTRA_LIBS}
+        )
+        set_target_properties(${TARGET_NAME} PROPERTIES
+            PREFIX ""
+            BUILD_RPATH "@loader_path;@loader_path/../..;@executable_path;${WIDGET_SDK_ROOT}/lib"
+            INSTALL_RPATH "@loader_path;@loader_path/../..;@executable_path"
+        )
+    else()
+        target_link_libraries(${TARGET_NAME} PRIVATE
+            "${WIDGET_SDK_ROOT}/lib/libWidgetSdk.so"
+            ${ARG_EXTRA_LIBS}
+        )
+        set_target_properties(${TARGET_NAME} PROPERTIES
+            PREFIX ""
+            BUILD_RPATH "$ORIGIN:$ORIGIN/../..:${WIDGET_SDK_ROOT}/lib"
+            INSTALL_RPATH "$ORIGIN:$ORIGIN/../.."
+        )
+    endif()
 
     if (MSVC)
         set_property(TARGET ${TARGET_NAME} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
@@ -26,6 +48,7 @@ function(widget_add_plugin WIDGET_ID TARGET_NAME)
 
     set_target_properties(${TARGET_NAME} PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIG>/widgets/${WIDGET_ID}"
+        LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIG>/widgets/${WIDGET_ID}"
         ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/plugin_archives/$<CONFIG>"
     )
 
@@ -69,10 +92,25 @@ function(widget_add_plugin WIDGET_ID TARGET_NAME)
         add_executable(${TEST_TARGET} ${ARG_TESTS})
         target_compile_features(${TEST_TARGET} PUBLIC cxx_std_20)
         target_include_directories(${TEST_TARGET} PRIVATE "${WIDGET_SDK_ROOT}/include")
-        target_link_libraries(${TEST_TARGET} PRIVATE
-            "${WIDGET_SDK_ROOT}/lib/WidgetSdk.lib"
-            user32 gdi32 gdiplus shlwapi
-        )
+        if (WIN32)
+            target_link_libraries(${TEST_TARGET} PRIVATE
+                "${WIDGET_SDK_ROOT}/lib/WidgetSdk.lib"
+            )
+        elseif (APPLE)
+            target_link_libraries(${TEST_TARGET} PRIVATE
+                "${WIDGET_SDK_ROOT}/lib/libWidgetSdk.dylib"
+            )
+            set_target_properties(${TEST_TARGET} PROPERTIES
+                BUILD_RPATH "${WIDGET_SDK_ROOT}/lib;@executable_path"
+            )
+        else()
+            target_link_libraries(${TEST_TARGET} PRIVATE
+                "${WIDGET_SDK_ROOT}/lib/libWidgetSdk.so"
+            )
+            set_target_properties(${TEST_TARGET} PROPERTIES
+                BUILD_RPATH "${WIDGET_SDK_ROOT}/lib:$ORIGIN"
+            )
+        endif()
         if (MSVC)
             set_property(TARGET ${TEST_TARGET} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
             target_compile_options(${TEST_TARGET} PRIVATE /utf-8 /W3 /permissive- /Zc:preprocessor /GR- /wd4251 /wd4275)

@@ -1,6 +1,6 @@
 #pragma once
+#include "Common/Platform.h"
 #include "Common/SdkExport.h"
-#include "Common/Win32Common.h"
 #include <atomic>
 #include <condition_variable>
 #include <functional>
@@ -17,8 +17,7 @@ struct SshConnectionConfig {
     std::string keyPath;
 };
 
-// 公共 SSH 常驻流管道传输层：供 LinuxSshDataset / WindowsSshDataset / MacSshDataset 统一复用
-// 特性：单常驻 ssh.exe 管道 + 阻塞 ReadFile 零空转 + 精准句柄继承防泄漏 + 指数退避断线重连
+// 公共 SSH 常驻流管道传输层：跨平台支持 Windows (CreatePipe/CreateProcessW) 与 POSIX (pipe/fork/execvp)
 class WIDGETSDK_API SshStreamTransport {
 public:
     using CommandBuilder = std::function<std::wstring()>;
@@ -53,8 +52,13 @@ private:
     std::mutex m_procMutex;
     std::condition_variable m_cv;
     std::thread m_worker;
-    HANDLE m_activeChildProc = nullptr;
-    HANDLE m_workerThreadHandle = nullptr;
+#if MON_PLATFORM_WINDOWS
+    void* m_activeChildProc = nullptr;
+    void* m_workerThreadHandle = nullptr;
+#else
+    int m_activeChildPid = -1;
+    int m_activeReadFd = -1;
+#endif
     std::atomic<bool> m_stop{ false };
     std::atomic<bool> m_reconnect{ false };
 };

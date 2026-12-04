@@ -35,6 +35,11 @@ public:
 
     // 重置指定数据源的会话累计数据（如流量卡片一键清零）
     virtual void ResetSessionData(const std::string& datasetId) = 0;
+    virtual bool ExecuteDatasetCommand(const std::string& datasetId, const std::string& command) {
+        (void)datasetId;
+        (void)command;
+        return false;
+    }
 
     // 数据源管理操作（供托盘「数据源」菜单及外部扩展调用）
     virtual std::string CreateDataset(const std::string& type) = 0;

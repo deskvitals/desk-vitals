@@ -7,14 +7,15 @@ desk-monitor/
 ├── include/          # Публичные заголовки C++20 (BaseWidget / Primitives / UI / Datasets / Common)
 ├── lib/WidgetSdk.lib # Библиотека импорта MSVC x64 Release (динамически связывается с хостом WidgetSdk.dll)
 ├── cmake/WidgetPlugin.cmake
-└── widgets/          # Шаблон плагина виджета (MinimalWidget)
+├── examples/         # Примеры плагинов виджетов (MinimalWidget)
+└── widgets/          # Каталог для виджетов сообщества
 ```
 
 ---
 
 ## 1. Подготовка файлов плагина
 
-Используйте `widgets/MinimalWidget/` в качестве стартового шаблона:
+Используйте `examples/MinimalWidget/` в качестве стартового шаблона:
 
 ### `CMakeLists.txt`
 

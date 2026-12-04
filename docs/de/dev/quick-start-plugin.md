@@ -7,14 +7,15 @@ desk-monitor/
 ├── include/          # Öffentliche C++20-Header (BaseWidget / Primitives / UI / Datasets / Common)
 ├── lib/WidgetSdk.lib # MSVC-x64-Release-Importbibliothek (verlinkt zur Laufzeit mit Host-WidgetSdk.dll)
 ├── cmake/WidgetPlugin.cmake
-└── widgets/          # Open-Source-Widget-Plugin-Vorlage (MinimalWidget)
+├── examples/         # Open-Source-Widget-Plugin-Beispiele (MinimalWidget)
+└── widgets/          # Gemeinschaftliche Widget-Plugins
 ```
 
 ---
 
 ## 1. Plugin-Dateien vorbereiten
 
-Verwenden Sie `widgets/MinimalWidget/` als Startvorlage:
+Verwenden Sie `examples/MinimalWidget/` als Startvorlage:
 
 ### `CMakeLists.txt`
 

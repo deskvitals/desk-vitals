@@ -34,6 +34,8 @@ public:
     static std::wstring GetExePath();
     static std::wstring GetExeDir();
     static std::wstring ResolveAppSubDir(const std::wstring& subDirName);
+    static bool EqualsIgnoreCase(const std::wstring& a, const std::wstring& b);
+    static bool EqualsIgnoreCase(const std::string& a, const std::string& b);
 };
 
 } // namespace Monitor

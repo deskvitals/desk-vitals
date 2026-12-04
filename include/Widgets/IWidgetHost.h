@@ -1,6 +1,7 @@
 #pragma once
-#include <cstdint>
+#include "Common/SdkExport.h"
 #include <cstddef>
+#include <cstdint>
 #include <string>
 
 namespace Monitor {
@@ -8,12 +9,15 @@ namespace Monitor {
 class IWidget;
 class IDatasetManager;
 
-class IWidgetHost {
+class WIDGETSDK_API IWidgetHost {
 public:
     virtual ~IWidgetHost() = default;
 
     // 通用宿主指令分发通道 (例如 "telemetry.reset_session")，避免基础宿主接口耦合具体组件业务方法
-    virtual bool ExecuteHostCommand(const std::string& command) { (void)command; return false; }
+    virtual bool ExecuteHostCommand(const std::string& command) {
+        (void)command;
+        return false;
+    }
 
     // 多实例生命周期管理 (由宿主主消息循环安全异步执行)
     virtual bool CreateWidgetInstance(const std::string& widgetId) = 0;
@@ -36,46 +40,46 @@ public:
     }
 };
 
-// C-ABI 导出与加载函数契约
+// 跨平台 C-ABI 导出与加载函数契约
 typedef IWidget* (*CreateWidgetFn)(IWidgetHost* host);
 typedef IWidget* (*CreateWidgetInstanceFn)(IWidgetHost* host, const char* instanceId);
 typedef void (*DestroyWidgetFn)(IWidget* widget);
 typedef uint32_t (*GetWidgetApiVersionFn)();
 
-constexpr uint32_t WIDGET_API_VERSION = 105;
+constexpr uint32_t WIDGET_API_VERSION = 106;
 
 } // namespace Monitor
 
-// 单实例组件 DLL 统一 C-ABI 导出宏
+// 单实例组件动态库统一 C-ABI 导出宏
 #define DECLARE_WIDGET_PLUGIN(WidgetClass)                                          \
     extern "C" {                                                                    \
-        __declspec(dllexport) uint32_t GetWidgetApiVersion() {                      \
+        MON_PLUGIN_EXPORT uint32_t GetWidgetApiVersion() {                          \
             return Monitor::WIDGET_API_VERSION;                                     \
         }                                                                           \
-        __declspec(dllexport) Monitor::IWidget* CreateWidget(                       \
+        MON_PLUGIN_EXPORT Monitor::IWidget* CreateWidget(                           \
             Monitor::IWidgetHost* host) {                                           \
             return new WidgetClass(host);                                           \
         }                                                                           \
-        __declspec(dllexport) void DestroyWidget(Monitor::IWidget* widget) {        \
+        MON_PLUGIN_EXPORT void DestroyWidget(Monitor::IWidget* widget) {            \
             delete widget;                                                          \
         }                                                                           \
     }
 
-// 多实例组件 DLL 统一 C-ABI 导出宏 (兼容 CreateWidget 与带 instanceId 的 CreateWidgetInstance)
+// 多实例组件动态库统一 C-ABI 导出宏 (兼容 CreateWidget 与带 instanceId 的 CreateWidgetInstance)
 #define DECLARE_MULTI_WIDGET_PLUGIN(WidgetClass)                                    \
     extern "C" {                                                                    \
-        __declspec(dllexport) uint32_t GetWidgetApiVersion() {                      \
+        MON_PLUGIN_EXPORT uint32_t GetWidgetApiVersion() {                          \
             return Monitor::WIDGET_API_VERSION;                                     \
         }                                                                           \
-        __declspec(dllexport) Monitor::IWidget* CreateWidget(                       \
+        MON_PLUGIN_EXPORT Monitor::IWidget* CreateWidget(                           \
             Monitor::IWidgetHost* host) {                                           \
             return new WidgetClass(host, "");                                       \
         }                                                                           \
-        __declspec(dllexport) Monitor::IWidget* CreateWidgetInstance(               \
+        MON_PLUGIN_EXPORT Monitor::IWidget* CreateWidgetInstance(                   \
             Monitor::IWidgetHost* host, const char* instanceId) {                   \
             return new WidgetClass(host, instanceId ? instanceId : "");             \
         }                                                                           \
-        __declspec(dllexport) void DestroyWidget(Monitor::IWidget* widget) {        \
+        MON_PLUGIN_EXPORT void DestroyWidget(Monitor::IWidget* widget) {            \
             delete widget;                                                          \
         }                                                                           \
     }

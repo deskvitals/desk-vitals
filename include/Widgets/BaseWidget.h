@@ -1,23 +1,27 @@
 #pragma once
-#include "Common/SdkExport.h"
-#include "Common/Win32Common.h"
-#include "Widgets/IWidget.h"
-#include "Widgets/IWidgetHost.h"
 #include "Common/AppConfig.h"
+#include "Common/I18n.h"
 #include "Common/JsonConfig.h"
+#include "Common/SdkExport.h"
+#include "Graphics/LayeredSurface.h"
+#include "Platform/IPlatformHost.h"
 #include "Primitives/IPrimitive.h"
 #include "Primitives/RenderContext.h"
 #include "UI/MenuBuilder.h"
+#include "UI/MenuTree.h"
 #include "UI/RenderHelper.h"
-#include "UI/Win32Native.h"
-#include <windows.h>
+#include "Widgets/IWidget.h"
+#include "Widgets/IWidgetHost.h"
 #include <chrono>
 #include <climits>
 #include <functional>
+#include <memory>
+#include <string>
 
 namespace Monitor {
 
-class WIDGETSDK_API BaseWidget : public IWidget {
+// 跨平台桌面组件公共基类：托管平台窗口、离屏 ICanvas 画布、平滑尺寸动画、分层 Z 序与通用配置持久化
+class WIDGETSDK_API BaseWidget : public IWidget, protected IWidgetWindowHost {
 public:
     struct InitialRect {
         int x = 100;
@@ -27,7 +31,7 @@ public:
     };
 
     explicit BaseWidget(IWidgetHost* host = nullptr, std::string instanceId = "");
-    virtual ~BaseWidget();
+    ~BaseWidget() override;
 
     bool Initialize(const WidgetMetadata& meta) override;
 
@@ -39,7 +43,7 @@ public:
     std::wstring GetMenuLabelBase() const override;
     bool HasCustomName() const override { return !m_customName.empty(); }
     const std::wstring& GetPluginDir() const { return m_pluginDir; }
-    HWND GetHwnd() const override { return m_hWnd; }
+    NativeWindowHandle GetWindowHandle() const override;
 
     bool IsVisible() const override;
     void SetVisible(bool visible) override;
@@ -64,14 +68,11 @@ public:
     void OnWidgetTitlesChanged() override;
     void RefreshConfigSchemaUri() override;
 
-    virtual void Redraw() = 0;
     void CheckFullScreenAvoidance() override;
     void UpdateScreenState(const ScreenState& state) override;
 
-    // 基础菜单构建与通用命令处理 (高内聚多态分发)
-    MenuNode CreateMenuTree();
-    void BuildMenu(HMENU hMenu, int baseCmdId) override;
-    bool HandleMenuCommand(int cmd, int baseCmdId) override;
+    // 平台无关菜单树与自绘菜单弹出
+    MenuNode CreateMenuTree() override;
     virtual void OpenConfigFile();
 
     enum CommonMenuOffset {
@@ -92,7 +93,7 @@ public:
     std::function<void()> OnStateChanged;
 
 protected:
-    // 两阶段生命周期挂钩：提供默认窗口几何参数与初始化完成回调（默认配置统一由插件目录 config.json 驱动）
+    // 两阶段生命周期挂钩
     virtual InitialRect GetInitialRect(int screenW, int screenH) const;
     virtual void OnInitialized() {}
 
@@ -100,28 +101,26 @@ protected:
     std::wstring Tr(const std::string& key) const;
 
     std::wstring GetDefaultLabelBase() const;
-    // 子类专属菜单构建挂钩：通过 MenuBuilder 直接扩展/修改菜单树并绑定回调，无需管理命令 ID
-    virtual void OnBuildCustomSubmenus(MenuBuilder& menu) {}
-    // 当前实例是否作为独立窗口展示；返回 false（如已合并进总览表格）时自动隐藏窗口外观菜单并扁平化常用动作
+    virtual void OnBuildCustomSubmenus(MenuBuilder& menu) { (void)menu; }
     virtual bool ShouldShowWindowAppearanceMenu() const { return true; }
     virtual void OnRefresh() {}
     virtual void OnVisibilityChanged(bool visible) { (void)visible; }
 
-    // 数据源按需字段订阅挂钩：组件重写此方法向 IDatasetManager 上报各绑定数据源的当前展示字段掩码
+    // 数据源按需字段订阅挂钩
     std::string GetSubscriberKey() const { return GetWidgetId() + "/" + GetInstanceId(); }
     std::wstring GetUniqueFileStem() const;
     std::wstring FormatDuplicateLabel(const std::wstring& baseLabel) const;
     void SyncDatasetSubscriptions();
     virtual void OnSyncDatasetSubscriptions(IDatasetManager& dm, const std::string& subscriberKey) {
-        (void)dm; (void)subscriberKey;
+        (void)dm;
+        (void)subscriberKey;
     }
 
-    // 子类专属配置持久化挂钩 (默认配置存于 <PluginDir>/config.json；用户配置单实例为 widgets/<WidgetId>.json，多实例为 widgets/<WidgetId>_<Id>.json)
-    // Schema 默认优先查找插件自身 <PluginDir>/schemas/<lang>.schema.json，不存在时回退宿主公共 widget-base.schema.json
+    // 子类专属配置持久化挂钩
     virtual std::string GetConfigSchemaName() const { return "widget-base.schema.json"; }
     std::string ResolveConfigSchemaUri() const;
-    virtual void OnLoadCustomConfig(const JsonConfig& cfg) {}
-    virtual void OnSaveCustomConfig(JsonConfig& cfg) const {}
+    virtual void OnLoadCustomConfig(const JsonConfig& cfg) { (void)cfg; }
+    virtual void OnSaveCustomConfig(JsonConfig& cfg) const { (void)cfg; }
     void ApplyConfigObject(const JsonConfig& cfg, bool applyVisibility = true, bool applyPosition = true);
     bool LoadWidgetConfig();
     void SaveWidgetConfig() const;
@@ -130,34 +129,103 @@ protected:
 
     bool HasCustomLayout() const { return m_customLayout != nullptr; }
     virtual bool IsWindowShownAllowed() const { return IsVisible() && !m_isAutoHiddenForFullScreen; }
-    bool ShouldSkipRender() const { return !m_hWnd || !IsWindowShownAllowed(); }
+    bool ShouldSkipRender() const { return !m_window || !m_window->IsValid() || !IsWindowShownAllowed(); }
     void UpdateCustomLayout();
     bool RenderCustomLayout();
 
-    // 零闭包开销的初始坐标越界修正、通用背景(含背景图)与分层窗口帧绘制方法
+    // 平台无关初始位置、背景渲染、离屏帧与矢量图标工具
     void EnsureInitialPosition(int width, int height, int defaultX, int defaultY, bool configLoaded);
-    Gdiplus::Graphics* BeginLayeredFrame(int targetW, int targetH, int& outRenderW, int& outRenderH);
-    bool CommitLayeredFrame(const POINT* pDstPos = nullptr) { return m_canvas.Commit(m_hWnd, pDstPos); }
+    ICanvas& GetMeasureCanvas();
+    ICanvas* BeginLayeredFrame(int targetW, int targetH, int& outRenderW, int& outRenderH);
+    bool CommitLayeredFrame(const PointI* pDstPos = nullptr);
     void DrawWidgetBackground(
-        Gdiplus::Graphics& g,
-        const Gdiplus::Rect& rect,
-        int radius,
-        Gdiplus::Color topColor,
-        Gdiplus::Color bottomColor,
-        Gdiplus::Color borderColor,
+        ICanvas& canvas,
+        const RectF& rect,
+        float radius,
+        Color topColor,
+        Color bottomColor,
+        Color borderColor,
         float borderWidth = 1.0f) const;
-    // 在指定坐标平铺绘制组件自带的 DrawMenuIcon 矢量图标（用于卡片标题栏等位置）
-    bool DrawHeaderIcon(Gdiplus::Graphics& g, float x, float y, float sizePx) const;
-    // 允许子类声明行内重命名标题文本锚点（客户区像素坐标：左边界与垂直中心）
+    bool DrawHeaderIcon(ICanvas& canvas, float x, float y, float sizePx) const;
+
     void SetInlineRenameTarget(float textLeftX, float textCenterY, float rightReservePx = 10.0f);
     void ClearInlineRenameTarget();
-    // 允许子类完全自定义行内重命名编辑框相对于窗口矩形 (widgetRect) 的屏幕坐标区域；返回 true 时使用 outRect
-    virtual bool GetRenamePopupAnchorRect(const RECT& widgetRect, int defaultBoxW, int defaultBoxH, RECT& outRect) const {
+    virtual bool GetRenamePopupAnchorRect(const RectI& widgetRect, int defaultBoxW, int defaultBoxH, RectI& outRect) const {
         (void)widgetRect; (void)defaultBoxW; (void)defaultBoxH; (void)outRect;
         return false;
     }
 
-    HWND m_hWnd = nullptr;
+    // 窗口/显示器查询与定时器包装
+    float GetDpiScale() const;
+    RectI GetWindowBounds() const;
+    void MoveWindowScreen(int screenX, int screenY);
+    bool GetMonitorBounds(MonitorBounds& outBounds) const;
+    PointI GetCursorScreenPos() const;
+    PointI GetCursorClientPos() const;
+    int GetDragThreshold() const;
+    void StartTimer(uint32_t timerId, uint32_t intervalMs);
+    void StopTimer(uint32_t timerId);
+
+    // 交互与事件钩子（由子类按需重写，彻底脱离 Win32 MSG/WPARAM/LPARAM）
+    virtual bool SupportsInteractiveClick() const { return false; }
+    virtual bool HitTestInteractive(PointI clientPt) const { (void)clientPt; return false; }
+    virtual bool ShouldDragWindowAt(PointI clientPt) const {
+        return !SupportsInteractiveClick() && !HitTestInteractive(clientPt);
+    }
+    virtual CursorShape HitTestCursor(PointI clientPt) const {
+        return HitTestInteractive(clientPt) ? CursorShape::Hand : CursorShape::Default;
+    }
+    virtual bool HandleDoubleClick(PointI clientPt);
+    virtual void OnPointerMove(PointI clientPt) { (void)clientPt; }
+    virtual void OnPointerLeave() {}
+    virtual bool OnPointerDown(PointI clientPt, bool isRight) { (void)clientPt; (void)isRight; return false; }
+    virtual void OnPointerUp(PointI clientPt, bool isRight) { (void)clientPt; (void)isRight; }
+    virtual void OnCaptureLost() {}
+    virtual void OnWidgetClick(PointI clientPt) { (void)clientPt; }
+    virtual void OnTimer(uint32_t timerId) { (void)timerId; }
+    virtual void OnPositionChanged(int x, int y);
+    virtual void OnDragMoved(int x, int y) { (void)x; (void)y; }
+    virtual void OnDragEnded(int x, int y) { (void)x; (void)y; }
+    virtual void ShowContextMenu(PointI screenPt);
+
+    // 通用轻量 60fps 帧动画驱动（Timer 9002）
+    void StartAnimationLoop(uint32_t intervalMs = 16);
+    void StopAnimationLoop();
+    bool IsAnimationLoopRunning() const { return m_isChildAnimating; }
+    virtual void OnAnimationFrame(float dtSec) { (void)dtSec; }
+
+    void ResolveAnchoredPosition(int width, int height, int defaultX, int defaultY, int& outX, int& outY) const;
+    bool ResolveResizedScreenOrigin(int width, int height, RectI& outCurRc, int& outScreenX, int& outScreenY) const;
+    void ApplyResizedBounds(int width, int height);
+    void UpdateSizeSmooth(int targetW, int targetH);
+
+    bool CreateWidgetWindow(const std::wstring& title, int x, int y, int w, int h);
+    bool RecreateLostWindow();
+    void ApplyWindowLayerInternal(int layer);
+    void ApplyClickThroughInternal(bool enable);
+    void CheckDesktopHostHealth();
+
+    // IWidgetWindowHost 接口实现
+    bool IsShownAllowed() const override { return IsWindowShownAllowed(); }
+    int GetCurrentLayer() const override { return m_layer; }
+    bool IsWidgetClickThrough() const override { return m_clickThrough; }
+    CursorShape OnWindowHitTestCursor(PointI clientPt) const override { return HitTestCursor(clientPt); }
+    bool OnWindowShouldDragAt(PointI clientPt) const override { return ShouldDragWindowAt(clientPt); }
+    bool OnWindowHandleDoubleClick(PointI clientPt) override { return HandleDoubleClick(clientPt); }
+    void OnWindowPointerMove(PointI clientPt) override;
+    void OnWindowPointerLeave() override;
+    void OnWindowPointerDown(PointI clientPt, bool isRight) override;
+    void OnWindowPointerUp(PointI clientPt, bool isRight) override;
+    void OnWindowCaptureLost() override;
+    void OnWindowPositionChanged(int screenX, int screenY) override { OnPositionChanged(screenX, screenY); }
+    void OnWindowDragEnded(int screenX, int screenY) override { OnDragEnded(screenX, screenY); }
+    void OnWindowTimer(uint32_t timerId) override;
+    void OnWindowContextMenu(PointI screenPt) override { ShowContextMenu(screenPt); }
+    void OnWindowLayerRedrawNeeded() override;
+    void OnWindowDestroying() override {}
+    void OnWindowDestroyedUnexpectedly() override;
+
+    std::unique_ptr<IPlatformWindow> m_window;
     IWidgetHost* m_host = nullptr;
     std::string m_widgetId;
     std::string m_instanceId;
@@ -182,24 +250,13 @@ protected:
     int m_posY = INT_MIN;
     bool m_hasAnchorX = false;
     bool m_anchorRight = false;
-    int m_anchorOffsetX = 0; // 相对屏幕左/右边缘的逻辑像素偏移 (96-DPI DIP)
+    int m_anchorOffsetX = 0;
     bool m_hasAnchorY = false;
     bool m_anchorBottom = false;
-    int m_anchorOffsetY = 0; // 相对屏幕上/下边缘的逻辑像素偏移 (96-DPI DIP)
+    int m_anchorOffsetY = 0;
     bool m_hasExplicitPosX = false;
     bool m_hasExplicitPosY = false;
 
-    // 交互式组件开关（如加速球/按钮类组件）：开启后整个客户区既支持拖拽移动，也支持轻点触发 OnWidgetClick
-    virtual bool SupportsInteractiveClick() const { return false; }
-    virtual void OnWidgetClick(POINT clientPt) { (void)clientPt; }
-
-    // 通用轻量 60fps 帧动画驱动（Timer 9002），供任意插件驱动自身矢量动画
-    void StartAnimationLoop(UINT intervalMs = 16);
-    void StopAnimationLoop();
-    bool IsAnimationLoopRunning() const { return m_isChildAnimating; }
-    virtual void OnAnimationFrame(float dtSec) { (void)dtSec; }
-
-    // 尺寸平滑过渡状态（变宽保底防贴边微缓动 + 变窄丝滑阻尼回缩）
     float m_animCurrentWidth = 0.0f;
     float m_animCurrentHeight = 0.0f;
     int m_animTargetWidth = 0;
@@ -209,31 +266,13 @@ protected:
     bool m_isIntentionalDestroy = false;
     std::chrono::steady_clock::time_point m_lastAnimFrameTime;
     bool m_isPointerDown = false;
-    bool m_isDragMoving = false;
-    POINT m_pressScreenPt{};
-    POINT m_pressWinPos{};
-
-    void ResolveAnchoredPosition(int width, int height, int defaultX, int defaultY, int& outX, int& outY) const;
-    bool ResolveResizedScreenOrigin(int width, int height, RECT& outCurRc, int& outScreenX, int& outScreenY) const;
-    void ApplyResizedBounds(int width, int height);
-    void UpdateSizeSmooth(int targetW, int targetH);
-    void RecreateLostWindow();
-    static VOID CALLBACK RecreateWidgetTimerProc(HWND, UINT, UINT_PTR timerId, DWORD);
-
-    bool CreateWidgetWindow(const wchar_t* title, int x, int y, int w, int h);
-    void ApplyWindowLayerInternal(int layer);
-    void ApplyClickThroughInternal(bool enable);
-    void CheckDesktopHostHealth();
-
-    virtual LRESULT HandleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam);
-    virtual void OnPositionChanged(int x, int y);
-    virtual void ShowContextMenu(POINT pt);
+    bool m_isDragMoved = false;
+    PointI m_pressScreenPt{};
+    PointI m_pressWinPos{};
 
 private:
-    std::vector<MenuActionEntry> m_menuActions;
-    int m_menuBaseCmdId = 0;
-    bool m_hasMenuActions = false;
-    static LRESULT CALLBACK StaticWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+    static constexpr uint32_t kSizeAnimTimerId = 9001;
+    static constexpr uint32_t kChildAnimTimerId = 9002;
 };
 
 } // namespace Monitor

@@ -114,7 +114,7 @@ struct DatasetSnapshot {
 // 数据源元数据摘要（供组件菜单勾选绑定与托盘数据源区展示）
 struct DatasetDescriptor {
     std::string id;
-    std::string type;          // 例如 "windows.local" | "linux.ssh"
+    std::string type;          // 例如 "windows.local" | "linux.ssh" | "macos.ssh"
     std::wstring displayName;
     bool builtIn = false;
     bool enabled = true;

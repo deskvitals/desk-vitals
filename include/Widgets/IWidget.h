@@ -1,11 +1,10 @@
 #pragma once
+#include "Common/Platform.h"
+#include "Common/SdkExport.h"
 #include "Core/ScreenDetector.h"
-#include <windows.h>
+#include "Graphics/ICanvas.h"
+#include "UI/MenuTree.h"
 #include <string>
-
-namespace Gdiplus {
-class Graphics;
-}
 
 namespace Monitor {
 
@@ -17,7 +16,8 @@ struct WidgetMetadata {
     bool multiple = false;
 };
 
-class IWidget {
+// 跨平台桌面组件核心契约 (v106)
+class WIDGETSDK_API IWidget {
 public:
     virtual ~IWidget() = default;
 
@@ -28,14 +28,18 @@ public:
     virtual std::string GetInstanceId() const { return GetWidgetId(); }
     virtual bool IsMultiInstance() const { return false; }
     virtual std::wstring GetDisplayName() const = 0;
+
     // 托盘一级菜单中搭配组件图标展示的简短实例名（默认回退 GetDisplayName()）
     virtual std::wstring GetMenuLabel() const { return GetDisplayName(); }
     // 去重前的基础菜单名；宿主使用它为同名组件计算稳定编号
     virtual std::wstring GetMenuLabelBase() const { return GetMenuLabel(); }
     virtual std::string GetMenuLabelDataSourceId() const { return {}; }
     virtual bool HasCustomName() const { return false; }
-    virtual bool DrawMenuIcon(Gdiplus::Graphics& g, float sizePx) const {
-        (void)g; (void)sizePx; return false;
+
+    virtual bool DrawMenuIcon(ICanvas& canvas, float sizePx) const {
+        (void)canvas;
+        (void)sizePx;
+        return false;
     }
 
     virtual bool IsVisible() const = 0;
@@ -55,15 +59,15 @@ public:
 
     virtual void Redraw() = 0;
 
-    // 统一组件菜单构建与命令多态处理 (组件高内聚，对外提供统一接口)
-    virtual void BuildMenu(HMENU hMenu, int baseCmdId) = 0;
-    virtual bool HandleMenuCommand(int cmd, int baseCmdId) = 0;
+    // 平台无关菜单树生成（托盘菜单与组件右键菜单共用）
+    virtual MenuNode CreateMenuTree() = 0;
 
     // 全屏避让与屏幕场景统一通知接口 (由 ScreenDetector 一次扫描后共享下发)
     virtual void CheckFullScreenAvoidance() {}
-    virtual void UpdateScreenState(const ScreenState& state) {}
+    virtual void UpdateScreenState(const ScreenState& state) { (void)state; }
 
-    virtual HWND GetHwnd() const = 0;
+    // 底层原生窗口句柄（无窗口时返回 0）
+    virtual NativeWindowHandle GetWindowHandle() const = 0;
 
     // 宿主全局配置、语言或数据源集合变更通知
     virtual void OnHostStateChanged() {}

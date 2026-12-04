@@ -1,16 +1,17 @@
 #pragma once
+#include "Common/Platform.h"
 #include "Common/SdkExport.h"
-#include "Common/Win32Common.h"
+#include "Graphics/LayeredSurface.h"
+#include "Platform/IPlatformHost.h"
 #include "UI/MenuTree.h"
-#include "UI/RenderHelper.h"
 #include <functional>
+#include <memory>
+#include <string>
 
 namespace Monitor {
 
-struct ScreenState;
-
-// 桌面浮层窗口通用基础设施：统一封装桌面层保活/防 Win+D 拦截、层级与穿透切换、全屏避让及标准外观菜单
-class WIDGETSDK_API FloatingWindowHost {
+// 通用跨平台半透明浮窗宿主基类与通用外观菜单助手
+class WIDGETSDK_API FloatingWindowHost : protected IWidgetWindowHost {
 public:
     struct AppearanceMenuSpec {
         int layer = 0;
@@ -23,34 +24,64 @@ public:
         int opacityBaseOffset = -1;
     };
 
-    // 处理桌面层窗口保活与系统广播消息；返回 true 表示已拦截处理并填入 outResult
-    static bool HandleDesktopLayerMessage(
-        HWND hWnd,
-        UINT uMsg,
-        WPARAM wParam,
-        LPARAM lParam,
-        int layer,
-        bool shownAllowed,
-        const std::function<void()>& onRedraw,
-        LRESULT& outResult);
-
-    static void ApplyWindowLayer(HWND hWnd, int layer, bool visible);
-    static void ApplyClickThrough(HWND hWnd, bool enable);
-
-    // 置顶层全屏专注自动避让与恢复（负责释放/重建 LayeredCanvas 与通知状态变更）
+    static void AppendAppearanceSubmenus(MenuNode& root, const AppearanceMenuSpec& spec);
     static void UpdateFullScreenAvoidance(
-        HWND hWnd,
+        IPlatformWindow* window,
         int layer,
-        bool visible,
+        bool userVisible,
         const ScreenState& state,
-        bool& inOutAutoHidden,
+        bool& inOutHiddenByFullScreen,
         LayeredCanvas& canvas,
-        const std::function<void()>& onShowRedraw,
-        const std::function<void()>& onBeforeHide = nullptr,
-        const std::function<void()>& onStateChanged = nullptr);
+        const std::function<void()>& onRestoreRedraw,
+        const std::function<void()>& onVisibilitySync = nullptr);
 
-    // 向父菜单节点追加标准「位置 / 透明」子菜单
-    static void AppendAppearanceSubmenus(MenuNode& parent, const AppearanceMenuSpec& spec);
+    FloatingWindowHost() = default;
+    ~FloatingWindowHost() override;
+
+    bool CreateHostWindow(const std::wstring& title, int x, int y, int width, int height, bool topmost = true);
+    void DestroyHostWindow();
+    NativeWindowHandle GetWindowHandle() const;
+    bool IsHostVisible() const;
+    void SetHostVisible(bool visible);
+    void SetHostLayer(int layer);
+    int GetHostLayer() const { return m_layer; }
+    RectI GetHostBounds() const;
+    void MoveHostScreen(int screenX, int screenY);
+    float GetHostDpiScale() const;
+    void SetHostDraggable(bool draggable) { m_draggable = draggable; }
+    void StartHostTimer(uint32_t timerId, uint32_t intervalMs);
+    void StopHostTimer(uint32_t timerId);
+
+    ICanvas* BeginFrame(int width, int height);
+    bool EndFrame(const PointI* dstPos = nullptr);
+
+protected:
+    bool IsShownAllowed() const override { return m_visible; }
+    int GetCurrentLayer() const override { return m_layer; }
+    bool IsWidgetClickThrough() const override { return false; }
+
+    CursorShape OnWindowHitTestCursor(PointI) const override { return CursorShape::Default; }
+    bool OnWindowShouldDragAt(PointI) const override { return m_draggable; }
+    bool OnWindowHandleDoubleClick(PointI) override { return false; }
+    void OnWindowPointerMove(PointI) override {}
+    void OnWindowPointerLeave() override {}
+    void OnWindowPointerDown(PointI, bool) override {}
+    void OnWindowPointerUp(PointI, bool) override {}
+    void OnWindowCaptureLost() override {}
+    void OnWindowPositionChanged(int, int) override {}
+    void OnWindowDragEnded(int, int) override {}
+    void OnWindowTimer(uint32_t) override {}
+    void OnWindowContextMenu(PointI) override {}
+    void OnWindowLayerRedrawNeeded() override {}
+    void OnWindowDestroying() override {}
+    void OnWindowDestroyedUnexpectedly() override {}
+
+private:
+    std::unique_ptr<IPlatformWindow> m_window;
+    LayeredCanvas m_canvas;
+    int m_layer = 0;
+    bool m_visible = true;
+    bool m_draggable = true;
 };
 
 } // namespace Monitor

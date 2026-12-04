@@ -42,6 +42,7 @@ public:
     virtual void OpenConfigFile() = 0;
     virtual void Refresh() = 0;
     virtual void ResetSessionData() {}
+    virtual bool ExecuteCommand(const std::string& command) { (void)command; return false; }
     virtual void Stop() = 0;
 
     virtual void SetUpdatedCallback(UpdatedCallback cb) = 0;

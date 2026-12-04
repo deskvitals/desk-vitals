@@ -1,6 +1,7 @@
 #pragma once
+#include "Common/Platform.h"
 #include "Common/SdkExport.h"
-#include "Common/Win32Common.h"
+#include <cstdint>
 #include <string>
 
 namespace Monitor {
@@ -18,9 +19,9 @@ struct WIDGETSDK_API ScreenState {
     bool isFullScreen = false;          // Focus 与 Gaming 均为 true (触发全屏隐藏避让)
     bool isFocus = false;               // 仅 Focus 模式为 true (非游戏类的应用全屏)
     bool isGaming = false;              // 仅 Gaming 模式为 true
-    HWND foregroundHwnd = nullptr;
-    DWORD foregroundPid = 0;
-    HMONITOR fullScreenMonitor = nullptr; // 全屏窗口所在显示器 (支持多屏精细避让)
+    NativeWindowHandle foregroundWindow = 0;
+    uint32_t foregroundPid = 0;
+    uintptr_t fullScreenMonitor = 0;    // 全屏窗口所在显示器 (支持多屏精细避让)
     std::string processName;
 
     bool operator==(const ScreenState& other) const {
@@ -28,7 +29,7 @@ struct WIDGETSDK_API ScreenState {
             isFullScreen == other.isFullScreen &&
             isFocus == other.isFocus &&
             isGaming == other.isGaming &&
-            foregroundHwnd == other.foregroundHwnd &&
+            foregroundWindow == other.foregroundWindow &&
             foregroundPid == other.foregroundPid &&
             fullScreenMonitor == other.fullScreenMonitor &&
             processName == other.processName;
@@ -42,22 +43,15 @@ public:
     static ScreenState Detect();
 
     // 若缓存距离上次采样不超过 maxAgeMs 则直接复用，否则触发一次新检测 (跨线程共享零重复开销)
-    static ScreenState RefreshIfStale(ULONGLONG maxAgeMs = 150);
+    static ScreenState RefreshIfStale(uint64_t maxAgeMs = 150);
 
-    // 直接读取最近一次缓存状态 (不发起 Win32 查询)
+    // 直接读取最近一次缓存状态 (不发起系统查询)
     static ScreenState GetCachedState();
 
     // 判断指定组件窗口在当前场景下是否应自动隐藏 (同屏全屏避让)
-    static bool ShouldHideWidget(HWND widgetHwnd, const ScreenState& state);
+    static bool ShouldHideWidget(NativeWindowHandle widgetHandle, const ScreenState& state);
 
-    // 底层 Win32 窗口/桌面壳层识别工具
-    static std::wstring GetWindowClassName(HWND hWnd);
-    static bool IsShellFlyoutWindowClass(const std::wstring& cls);
-    static bool IsShellFlyoutProcessName(const std::string& lowerProcName);
-    static bool IsDesktopOrShellWindow(HWND hWnd);
-
-private:
-    static std::string GetProcessNameFromPid(DWORD pid);
+    // 非游戏类应用全屏白名单 (由各平台全屏检测调用)
     static bool IsNonGameFullScreenApp(const std::string& processName);
 };
 

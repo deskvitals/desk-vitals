@@ -7,14 +7,15 @@ desk-monitor/
 ├── include/          # 공개 C++20 헤더(BaseWidget / Primitives / UI / Datasets / Common)
 ├── lib/WidgetSdk.lib # MSVC x64 Release 임포트 라이브러리(런타임에 호스트 WidgetSdk.dll과 링크)
 ├── cmake/WidgetPlugin.cmake
-└── widgets/          # 오픈 소스 위젯 플러그인 템플릿(MinimalWidget)
+├── examples/         # 오픈 소스 위젯 플러그인 예제(MinimalWidget)
+└── widgets/          # 커뮤니티 공동 제작 위젯 디렉터리
 ```
 
 ---
 
 ## 1. 플러그인 파일 준비
 
-`widgets/MinimalWidget/`를 시작 템플릿으로 사용하세요:
+`examples/MinimalWidget/`를 시작 템플릿으로 사용하세요:
 
 ### `CMakeLists.txt`
 
