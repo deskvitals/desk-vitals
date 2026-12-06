@@ -1,20 +1,20 @@
-# DeskMonitor
+# DeskVitals
 
-> 极轻量原生 Win32 / C++20 桌面硬件、网络与远程服务器监控看板 —— 同时提供第三方原生插件开发套件（`WidgetSdk`）及官方双语使用与开发文档。
+> 极轻量原生 C++20 桌面硬件、网络与远程服务器监控看板 —— 同时提供第三方原生插件开发套件（`WidgetSdk`）及官方多语种使用与开发文档。
 
-[下载安装版 / 绿色版 (Releases)](https://github.com/halo-apps/desk-monitor/releases) · [问题反馈与建议 (Issues)](https://github.com/halo-apps/desk-monitor/issues) · [文档中心](./docs/index.md) · [插件开发入门](./docs/dev/quick-start-plugin.md)
+[官方网站 (deskvitals.com)](https://deskvitals.com) · [下载安装版 / DMG (Releases)](https://github.com/deskvitals/desk-vitals/releases) · [问题反馈与建议 (Issues)](https://github.com/deskvitals/desk-vitals/issues) · [文档中心](./docs/index.md) · [插件开发入门](./docs/dev/quick-start-plugin.md)
 
 ---
 
 ## 仓库定位说明
 
-**本仓库是 `DeskMonitor` 对外公开的官方产品主页与开发者生态仓库**，承载：
-- **官方软件发布与反馈**：[Releases](https://github.com/halo-apps/desk-monitor/releases) 安装包/绿色版分发、客户端内置更新检测目标，以及 [Issues](https://github.com/halo-apps/desk-monitor/issues) 用户反馈与需求追踪；
-- **插件开发套件（`include/`、`lib/`、`cmake/`、`examples/`，MIT）**：面向第三方 C++20 插件开发者的 `WidgetSdk` 公开头文件、`WidgetSdk.lib`、`WidgetPlugin.cmake` 与开源示例组件源码（`MinimalWidget`），`widgets/` 目录预留用于社区共建组件；
-- **文档中心（`docs/`）**：提供完整中文与 [English](./docs/en/index.md) 官方用户指南与插件开发文档（同步展示于官网 `/docs`）。
+**本仓库是 `DeskVitals` 对外公开的开发者生态与分发仓库**，承载：
+- **官方软件发布与反馈**：[Releases](https://github.com/deskvitals/desk-vitals/releases) 安装包/DMG 分发、客户端内置更新检测目标，以及 [Issues](https://github.com/deskvitals/desk-vitals/issues) 用户反馈与需求追踪；
+- **插件开发套件（`include/`、`lib/`、`cmake/`、`examples/`，MIT）**：面向第三方 C++20 插件开发者的 `WidgetSdk` 公开头文件、`WidgetSdk.lib` / `libWidgetSdk.dylib`、`WidgetPlugin.cmake` 与开源示例组件源码（`MinimalWidget`），`widgets/` 目录预留用于社区共建组件；
+- **文档中心（`docs/`）**：提供完整 9 种语言（含中文与 [English](./docs/en/index.md)）官方用户指南与插件开发文档（同步展示于官网 `https://deskvitals.com/docs/`）。
 
 > [!NOTE]
-> `DeskMonitor.exe` 桌面客户端主程序、本机采集器、五大内置挂件、多语言/Schema 资产与授权模块在私有仓库维护；本公开仓库仅分发公共插件 SDK、示例与文档，**不包含闭源客户端及运行时内部源码**。
+> `DeskVitals.exe` / `DeskVitals.app` 桌面客户端主程序、本机采集器、六大内置挂件、多语言/Schema 资产与授权模块在私有仓库维护；本公开仓库仅分发公共插件 SDK、示例与文档，**不包含闭源客户端及运行时内部源码**。
 
 ---
 
@@ -41,7 +41,7 @@
 
 ## 获取客户端与授权说明
 
-- **下载体验**：前往 [GitHub Releases](https://github.com/halo-apps/desk-monitor/releases) 下载最新版本（Windows 10/11 x64）。
+- **下载体验**：前往 [GitHub Releases](https://github.com/deskvitals/desk-vitals/releases) 或官网 [deskvitals.com/download](https://deskvitals.com/download/) 下载最新版本（Windows 10/11 x64 / macOS 13+）。
 - **免费与 Pro 权益**：
   - 官网安装版 / 绿色版内置 **7 天全功能试用**（开放多数据源与全部组件能力）；
   - 试用到期后，**本机核心硬件与流量监测永久免费保留**；如需持续启用多台 Linux SSH 远端数据源，可在软件托盘菜单「**授权与激活**」或官网购买一次买断授权（含 1 年免费更新权益与永久回退保障，最多绑定 3 台设备）。
@@ -51,10 +51,10 @@
 ## 目录结构
 
 ```text
-desk-monitor/
+desk-vitals/
 ├── include/                    # WidgetSdk 公开 C++20 头文件（BaseWidget / Primitives / UI / Datasets）
-├── lib/WidgetSdk.lib           # MSVC x64 Release 导入库（运行时由 DeskMonitor 同级 WidgetSdk.dll 提供）
-├── cmake/WidgetPlugin.cmake    # 插件 CMake helper（desk_monitor_add_widget_plugin）
+├── lib/WidgetSdk.lib           # MSVC x64 Release 导入库（运行时由 DeskVitals 同级 WidgetSdk.dll 提供）
+├── cmake/WidgetPlugin.cmake    # 插件 CMake helper（widget_add_plugin）
 ├── examples/                   # 官方开源桌面组件示例源码（MinimalWidget）
 ├── widgets/                    # 社区共建桌面组件目录（待提交）
 ├── docs/
@@ -75,7 +75,7 @@ cmake -B build -A x64
 cmake --build build --config Release
 ```
 
-构建完成后，将 `build/Release/widgets/Minimal/` 目录整体拷贝到已安装的 `DeskMonitor.exe` 同级 `widgets/` 目录下并重启客户端，即可加载示例桌面组件。
+构建完成后，将 `build/Release/widgets/Minimal/` 目录整体拷贝到已安装的 `DeskVitals.exe` 同级 `widgets/` 目录下并重启客户端，即可加载示例桌面组件。
 
 更多接入细节与文档请查阅：
 - [官方文档总导航](./docs/index.md)

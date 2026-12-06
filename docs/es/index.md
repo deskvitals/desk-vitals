@@ -1,4 +1,4 @@
-# Documentación de DeskMonitor
+# Documentación de DeskVitals
 
 > Monitor de escritorio nativo Win32 / C++20 ligero para hardware, red y servidores remotos, con extensiones de plugins dinámicos y diseños declarativos en JSON.
 

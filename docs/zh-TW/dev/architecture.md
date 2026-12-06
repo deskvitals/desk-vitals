@@ -1,6 +1,6 @@
 # 架構與 SDK 概觀
 
-DeskMonitor 採用解耦的 **「微宿主（Micro-Host） + 共用開發套件（Shared WidgetSdk） + 動態外掛（Dynamic Plugin DLL）」** 三層架構，使第三方桌面元件無需重新編譯宿主應用程式即可獨立建置、發佈與更新。
+DeskVitals 採用解耦的 **「微宿主（Micro-Host） + 共用開發套件（Shared WidgetSdk） + 動態外掛（Dynamic Plugin DLL）」** 三層架構，使第三方桌面元件無需重新編譯宿主應用程式即可獨立建置、發佈與更新。
 
 ---
 
@@ -9,14 +9,14 @@ DeskMonitor 採用解耦的 **「微宿主（Micro-Host） + 共用開發套件�
 | 模組 | 產物 | 職責 |
 | :--- | :--- | :--- |
 | **WidgetSdk** | `WidgetSdk.dll` + 公開 `include/` 與 `lib/` | 匯出元件基底類別（`BaseWidget`）、視窗宿主（`FloatingWindowHost`）、GDI+/DComp 繪圖器（`LayeredCanvas`/`RenderHelper`）、宣告式 JSON 圖元（`Primitives`）、選單樹（`MenuTree`/`MenuBuilder`）、國際化（`I18n`）與資料來源契約（`IDatasetManager`/`DatasetSnapshot`） |
-| **DeskMonitor Host** | `DeskMonitor.exe` | 單執行個體管理、系統匣控制器、外掛探索與載入（`WidgetLoader`）、遙測排程調度（`TelemetryEngine`/`DatasetManager`）以及全螢幕偵測（`ScreenDetector`） |
+| **DeskVitals Host** | `DeskVitals.exe` | 單執行個體管理、系統匣控制器、外掛探索與載入（`WidgetLoader`）、遙測排程調度（`TelemetryEngine`/`DatasetManager`）以及全螢幕偵測（`ScreenDetector`） |
 | **Widget Plugin** | `widgets/<Id>/<Entry>.dll` | 獨立的 C++20 DLL 外掛，實作自訂繪製、子選單與按需資料來源訂閱邏輯 |
 
 ---
 
 ## 2. 外掛目錄規範
 
-啟動時，`WidgetLoader` 會掃描 `DeskMonitor.exe` 同層的 `widgets/<WidgetId>/` 目錄。每個外掛資料夾至少須包含 `widget.json` 與入口 DLL：
+啟動時，`WidgetLoader` 會掃描 `DeskVitals.exe` 同層的 `widgets/<WidgetId>/` 目錄。每個外掛資料夾至少須包含 `widget.json` 與入口 DLL：
 
 ```text
 widgets/
@@ -51,7 +51,7 @@ widgets/
 - `entry`：外掛 DLL 檔案名稱。
 - `enabled`：控制宿主是否載入此外掛。
 - `multiple`：
-  - `false`（單執行個體）：設定檔儲存於 `%APPDATA%\DeskMonitor\widgets\<WidgetId>.json`；透過 `DECLARE_WIDGET_PLUGIN` 匯出。
+  - `false`（單執行個體）：設定檔儲存於 `%APPDATA%\DeskVitals\widgets\<WidgetId>.json`；透過 `DECLARE_WIDGET_PLUGIN` 匯出。
   - `true`（多執行個體）：支援從系統匣選單建立/刪除執行個體；設定檔儲存於 `widgets\<WidgetId>_<InstanceId>.json`；透過 `DECLARE_MULTI_WIDGET_PLUGIN` 匯出。
 
 ---

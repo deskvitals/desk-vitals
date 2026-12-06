@@ -5,7 +5,7 @@
 De forma predeterminada, las configuraciones de usuario se almacenan en AppData itinerante de Windows:
 
 ```text
-%APPDATA%\DeskMonitor\
+%APPDATA%\DeskVitals\
 ├── app.json                    # Configuración global (ConfigVersion, autoarranque, idioma, unidades, etc.)
 ├── backups\                    # Instantáneas automáticas guardadas antes de migraciones de esquema de configuración
 ├── datasets\                   # Archivos de configuración de conjuntos de datos
@@ -20,13 +20,13 @@ De forma predeterminada, las configuraciones de usuario se almacenan en AppData 
 ```
 
 > [!TIP]
-> Para configuraciones portables o aislamiento de múltiples perfiles, establece la variable de entorno `MONITOR_CONFIG_DIR` en cualquier directorio antes de iniciar DeskMonitor. Todos los archivos de configuración, conjuntos de datos, widgets y registros se leerán y escribirán desde esa ruta.
+> Para configuraciones portables o aislamiento de múltiples perfiles, establece la variable de entorno `DESKVITALS_CONFIG_DIR` en cualquier directorio antes de iniciar DeskVitals. Todos los archivos de configuración, conjuntos de datos, widgets y registros se leerán y escribirán desde esa ruta.
 
 ---
 
 ## 2. Sistema global de unidades (Bandeja -> Settings -> Units)
 
-DeskMonitor ofrece dos estilos de formato además de un interruptor independiente de bits por segundo:
+DeskVitals ofrece dos estilos de formato además de un interruptor independiente de bits por segundo:
 
 - **Compact (predeterminado)**: Formato ultracorto de bajo consumo visual (por ejemplo, `1.2M/s`, `850K`).
 - **Standard**: Formato completo con unidad de bytes (por ejemplo, `1.2 MB/s`, `850 KB`).
@@ -54,7 +54,7 @@ Cambiar de idioma actualiza inmediatamente todos los menús, los encabezados ren
 
 ## 4. JSON Schema IntelliSense y estilo personalizado
 
-Cada vez que abres **Config** en un widget o conjunto de datos, DeskMonitor escribe la URI `$schema` localizada al principio del archivo JSON. Al abrirlo en VS Code o editores modernos se habilita el autocompletado, las sugerencias de enumeraciones y las descripciones de campos.
+Cada vez que abres **Config** en un widget o conjunto de datos, DeskVitals escribe la URI `$schema` localizada al principio del archivo JSON. Al abrirlo en VS Code o editores modernos se habilita el autocompletado, las sugerencias de enumeraciones y las descripciones de campos.
 
 Opciones clave de personalización avanzada:
 

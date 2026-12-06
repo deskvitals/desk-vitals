@@ -8,7 +8,7 @@
 
 ## Primeira execução e menu da bandeja
 
-Após iniciar `DeskMonitor.exe`, nenhuma janela principal poluída é aberta. O aplicativo permanece discretamente na bandeja do sistema e carrega os widgets de área de trabalho ativados.
+Após iniciar `DeskVitals.exe`, nenhuma janela principal poluída é aberta. O aplicativo permanece discretamente na bandeja do sistema e carrega os widgets de área de trabalho ativados.
 
 Clique com o botão direito no ícone da bandeja para acessar três seções do menu, de cima para baixo:
 

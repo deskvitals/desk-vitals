@@ -1,6 +1,6 @@
 # Dataset Management
 
-DeskMonitor decouples **data collection** from **widget rendering**. Regardless of how many widgets observe your local machine or a remote server, the host maintains a single shared collector channel and polls only the union of `MetricField` flags requested by visible widgets.
+DeskVitals decouples **data collection** from **widget rendering**. Regardless of how many widgets observe your local machine or a remote server, the host maintains a single shared collector channel and polls only the union of `MetricField` flags requested by visible widgets.
 
 ---
 

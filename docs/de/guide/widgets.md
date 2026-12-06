@@ -1,6 +1,6 @@
 # Integrierte Widgets
 
-DeskMonitor wird mit sechs integrierten Widgets ausgeliefert, die jeweils das Erstellen mehrerer Instanzen unterstützen. So können Sie mehrere Karten gleichzeitig platzieren und sie mit dem lokalen Rechner oder verschiedenen Remote-Servern verknüpfen. Standardmäßig zeigen Widgets ihren Instanznamen an (z. B. `Status_1`, `Traffic_1`, `Disk_1`, `Table_1`) oder Ihren benutzerdefinierten `"Name"`, falls Sie ihn umbenannt haben.
+DeskVitals wird mit sechs integrierten Widgets ausgeliefert, die jeweils das Erstellen mehrerer Instanzen unterstützen. So können Sie mehrere Karten gleichzeitig platzieren und sie mit dem lokalen Rechner oder verschiedenen Remote-Servern verknüpfen. Standardmäßig zeigen Widgets ihren Instanznamen an (z. B. `Status_1`, `Traffic_1`, `Disk_1`, `Table_1`) oder Ihren benutzerdefinierten `"Name"`, falls Sie ihn umbenannt haben.
 
 ---
 

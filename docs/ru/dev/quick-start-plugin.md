@@ -1,9 +1,9 @@
 # Быстрый старт разработки плагина
 
-Клонируйте [desk-monitor](https://github.com/halo-apps/desk-monitor) (или скачайте автономный архив `WidgetSdk` из раздела Releases), чтобы получить готовый к работе комплект разработки плагинов на C++20 **без необходимости в исходном коде хоста или среды выполнения**:
+Клонируйте [desk-vitals](https://github.com/deskvitals/desk-vitals) (или скачайте автономный архив `WidgetSdk` из раздела Releases), чтобы получить готовый к работе комплект разработки плагинов на C++20 **без необходимости в исходном коде хоста или среды выполнения**:
 
 ```text
-desk-monitor/
+desk-vitals/
 ├── include/          # Публичные заголовки C++20 (BaseWidget / Primitives / UI / Datasets / Common)
 ├── lib/WidgetSdk.lib # Библиотека импорта MSVC x64 Release (динамически связывается с хостом WidgetSdk.dll)
 ├── cmake/WidgetPlugin.cmake
@@ -23,8 +23,8 @@ desk-monitor/
 cmake_minimum_required(VERSION 3.20)
 project(MinimalWidgetPlugin LANGUAGES CXX)
 
-# Point to cmake/ at the root of desk-monitor (or pass -DWIDGET_SDK_DIR=...)
-list(APPEND CMAKE_MODULE_PATH "<path-to-desk-monitor>/cmake")
+# Point to cmake/ at the root of desk-vitals (or pass -DWIDGET_SDK_DIR=...)
+list(APPEND CMAKE_MODULE_PATH "<path-to-desk-vitals>/cmake")
 include(WidgetPlugin)
 
 widget_add_plugin(MinimalWidget MinimalWidgetPlugin
@@ -164,11 +164,11 @@ DECLARE_WIDGET_PLUGIN(MyWidget)
 
 ## 3. Сборка и развёртывание
 
-1. **Сборка Release x64 DLL** (совместимой по ABI с хостом `DeskMonitor.exe` / `WidgetSdk.dll`):
+1. **Сборка Release x64 DLL** (совместимой по ABI с хостом `DeskVitals.exe` / `WidgetSdk.dll`):
    ```powershell
    cmake -B build -A x64
    cmake --build build --config Release
    ```
-2. **Развёртывание**: скопируйте созданную папку `build/Release/widgets/Minimal/` (или `Clock/`) в каталог `widgets/` рядом с `DeskMonitor.exe` и перезапустите приложение.
+2. **Развёртывание**: скопируйте созданную папку `build/Release/widgets/Minimal/` (или `Clock/`) в каталог `widgets/` рядом с `DeskVitals.exe` и перезапустите приложение.
 3. **Локализация (`lang/*.json`)**: хост автоматически добавляет префикс `"id"`, указанный в `widget.json`, к переводам плагина, поэтому храните ключи в языковых файлах плагина плоскими (например, `{ "Menu": "Clock", "Style": "Style" }`) без внешней обёртки `"WidgetId"`.
 4. **Локализованные подсказки конфигурации (`schemas/*.schema.json`)**: добавьте `schemas/<lang>.schema.json` в папку плагина со ссылкой на `../../../schemas/<lang>/widget-base.schema.json` внутри `allOf`, чтобы пользователи автоматически получали локализованное автодополнение `$schema` и описания при редактировании конфигураций.

@@ -1,9 +1,9 @@
 # Plugin-Schnellstart
 
-Klonen Sie [desk-monitor](https://github.com/halo-apps/desk-monitor) (oder laden Sie das eigenständige `WidgetSdk`-Archiv aus den Releases herunter), um ein sofort einsatzbereites C++20-Plugin-Entwicklerkit **ohne internen Host- oder Laufzeit-Quellcode** zu erhalten:
+Klonen Sie [desk-vitals](https://github.com/deskvitals/desk-vitals) (oder laden Sie das eigenständige `WidgetSdk`-Archiv aus den Releases herunter), um ein sofort einsatzbereites C++20-Plugin-Entwicklerkit **ohne internen Host- oder Laufzeit-Quellcode** zu erhalten:
 
 ```text
-desk-monitor/
+desk-vitals/
 ├── include/          # Öffentliche C++20-Header (BaseWidget / Primitives / UI / Datasets / Common)
 ├── lib/WidgetSdk.lib # MSVC-x64-Release-Importbibliothek (verlinkt zur Laufzeit mit Host-WidgetSdk.dll)
 ├── cmake/WidgetPlugin.cmake
@@ -23,8 +23,8 @@ Verwenden Sie `examples/MinimalWidget/` als Startvorlage:
 cmake_minimum_required(VERSION 3.20)
 project(MinimalWidgetPlugin LANGUAGES CXX)
 
-# Point to cmake/ at the root of desk-monitor (or pass -DWIDGET_SDK_DIR=...)
-list(APPEND CMAKE_MODULE_PATH "<path-to-desk-monitor>/cmake")
+# Point to cmake/ at the root of desk-vitals (or pass -DWIDGET_SDK_DIR=...)
+list(APPEND CMAKE_MODULE_PATH "<path-to-desk-vitals>/cmake")
 include(WidgetPlugin)
 
 widget_add_plugin(MinimalWidget MinimalWidgetPlugin
@@ -164,11 +164,11 @@ DECLARE_WIDGET_PLUGIN(MyWidget)
 
 ## 3. Kompilieren & Bereitstellen
 
-1. **Release-x64-DLL kompilieren** (passend zur ABI von Host-`DeskMonitor.exe` / `WidgetSdk.dll`):
+1. **Release-x64-DLL kompilieren** (passend zur ABI von Host-`DeskVitals.exe` / `WidgetSdk.dll`):
    ```powershell
    cmake -B build -A x64
    cmake --build build --config Release
    ```
-2. **Bereitstellen**: Kopieren Sie den erzeugten Ordner `build/Release/widgets/Minimal/` (oder `Clock/`) in das Verzeichnis `widgets/` neben `DeskMonitor.exe` und starten Sie die Anwendung neu.
+2. **Bereitstellen**: Kopieren Sie den erzeugten Ordner `build/Release/widgets/Minimal/` (oder `Clock/`) in das Verzeichnis `widgets/` neben `DeskVitals.exe` und starten Sie die Anwendung neu.
 3. **Lokalisierung (`lang/*.json`)**: Der Host stellt Plugin-Übersetzungen automatisch die in `widget.json` definierte `"id"` voran; halten Sie die Schlüssel in Ihren Plugin-Sprachdateien daher flach (z. B. `{ "Menu": "Clock", "Style": "Style" }`) ohne äußeren `"WidgetId"`-Wrapper.
 4. **Lokalisierte Konfigurations-IntelliSense (`schemas/*.schema.json`)**: Fügen Sie unter Ihrem Plugin-Ordner `schemas/<lang>.schema.json` hinzu und verweisen Sie innerhalb von `allOf` auf `../../../schemas/<lang>/widget-base.schema.json`, damit Benutzer beim Bearbeiten von Konfigurationen automatisch lokalisierte `$schema`-Autovervollständigung und -Beschreibungen erhalten.

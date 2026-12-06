@@ -5,7 +5,7 @@
 By default, user configurations are stored in Windows roaming AppData:
 
 ```text
-%APPDATA%\DeskMonitor\
+%APPDATA%\DeskVitals\
 ├── app.json                    # Global config (ConfigVersion, auto-start, language, units, etc.)
 ├── backups\                    # Automatic snapshots saved before config schema migrations
 ├── datasets\                   # Dataset configuration files
@@ -20,13 +20,13 @@ By default, user configurations are stored in Windows roaming AppData:
 ```
 
 > [!TIP]
-> For portable setups or multi-profile isolation, set environment variable `MONITOR_CONFIG_DIR` to any directory before launching DeskMonitor. All config, dataset, widget, and log files will be read from and written to that path.
+> For portable setups or multi-profile isolation, set environment variable `DESKVITALS_CONFIG_DIR` to any directory before launching DeskVitals. All config, dataset, widget, and log files will be read from and written to that path.
 
 ---
 
 ## 2. Global Unit System (Tray -> Settings -> Units)
 
-DeskMonitor offers two formatting styles plus an independent bits-per-second toggle:
+DeskVitals offers two formatting styles plus an independent bits-per-second toggle:
 
 - **Compact (Default)**: Ultra-short, low-footprint format (e.g. `1.2M/s`, `850K`).
 - **Standard**: Full byte-unit format (e.g. `1.2 MB/s`, `850 KB`).
@@ -54,7 +54,7 @@ Switching language immediately updates all menus, rendered headers, and `$schema
 
 ## 4. JSON Schema IntelliSense & Custom Styling
 
-Whenever you open **Config** on a widget or dataset, DeskMonitor writes the localized `$schema` URI at the top of the JSON file. Opening it in VS Code or modern editors provides autocomplete, enum hints, and field descriptions.
+Whenever you open **Config** on a widget or dataset, DeskVitals writes the localized `$schema` URI at the top of the JSON file. Opening it in VS Code or modern editors provides autocomplete, enum hints, and field descriptions.
 
 Key advanced customization options:
 

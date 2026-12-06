@@ -5,7 +5,7 @@
 預設情況下，使用者設定儲存於 Windows 漫遊 AppData 目錄：
 
 ```text
-%APPDATA%\DeskMonitor\
+%APPDATA%\DeskVitals\
 ├── app.json                    # 全域設定（ConfigVersion、開機自啟、語言、單位等）
 ├── backups\                    # 設定檔 Schema 遷移前自動儲存的快照備份
 ├── datasets\                   # 資料來源設定檔
@@ -20,13 +20,13 @@
 ```
 
 > [!TIP]
-> 若要攜帶式部署或多設定檔隔離，請在啟動 DeskMonitor 前將環境變數 `MONITOR_CONFIG_DIR` 設為任意目錄。所有設定、資料來源、元件與日誌檔案都會從該路徑讀寫。
+> 若要攜帶式部署或多設定檔隔離，請在啟動 DeskVitals 前將環境變數 `DESKVITALS_CONFIG_DIR` 設為任意目錄。所有設定、資料來源、元件與日誌檔案都會從該路徑讀寫。
 
 ---
 
 ## 2. 全域單位系統（系統匣 -> 設定 -> 單位）
 
-DeskMonitor 提供兩種顯示格式與一個獨立的位元速率切換選項：
+DeskVitals 提供兩種顯示格式與一個獨立的位元速率切換選項：
 
 - **精簡（預設）**：極簡低佔位格式（例如 `1.2M/s`、`850K`）。
 - **標準**：完整位元組單位格式（例如 `1.2 MB/s`、`850 KB`）。
@@ -54,7 +54,7 @@ DeskMonitor 提供兩種顯示格式與一個獨立的位元速率切換選項�
 
 ## 4. JSON Schema 智慧提示與自訂外觀
 
-每當您在元件或資料來源上開啟 **設定** 時，DeskMonitor 會在 JSON 檔案頂端寫入對應語系的 `$schema` URI。使用 VS Code 或現代編輯器開啟即可獲得自動補全、列舉提示與欄位說明。
+每當您在元件或資料來源上開啟 **設定** 時，DeskVitals 會在 JSON 檔案頂端寫入對應語系的 `$schema` URI。使用 VS Code 或現代編輯器開啟即可獲得自動補全、列舉提示與欄位說明。
 
 主要進階自訂選項包含：
 

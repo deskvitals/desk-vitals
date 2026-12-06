@@ -1,11 +1,11 @@
 # 插件开发快速入门
 
-克隆 [desk-monitor](https://github.com/halo-apps/desk-monitor)（或从 Release 下载独立 `WidgetSdk` 压缩包）即可直接获得开箱即用的插件开发套件，**无需主程序或 `WidgetSdk` 内部源码**：
+克隆 [desk-vitals](https://github.com/deskvitals/desk-vitals)（或从 Release 下载独立 `WidgetSdk` 压缩包）即可直接获得开箱即用的插件开发套件，**无需主程序或 `WidgetSdk` 内部源码**：
 
 ```text
-desk-monitor/
+desk-vitals/
 ├── include/          # 全部公共头文件（BaseWidget / Primitives / UI / Datasets / Common）
-├── lib/WidgetSdk.lib # MSVC x64 Release 导入库（运行时依赖宿主 DeskMonitor 同级的 WidgetSdk.dll）
+├── lib/WidgetSdk.lib # MSVC x64 Release 导入库（运行时依赖宿主 DeskVitals 同级的 WidgetSdk.dll）
 ├── cmake/WidgetPlugin.cmake
 ├── examples/         # 开源插件参考实现（MinimalWidget）
 └── widgets/          # 社区共建桌面组件目录
@@ -24,7 +24,7 @@ cmake_minimum_required(VERSION 3.20)
 project(MinimalWidgetPlugin LANGUAGES CXX)
 
 # 指向本仓库的 cmake 目录（或通过 -DWIDGET_SDK_DIR=... 传入仓库根目录）
-list(APPEND CMAKE_MODULE_PATH "<path-to-desk-monitor>/cmake")
+list(APPEND CMAKE_MODULE_PATH "<path-to-desk-vitals>/cmake")
 include(WidgetPlugin)
 
 widget_add_plugin(MinimalWidget MinimalWidgetPlugin
@@ -164,13 +164,13 @@ DECLARE_WIDGET_PLUGIN(MyWidget)
 
 ## 3. 编译与部署调试
 
-1. **构建 Release DLL**（注意与宿主 `DeskMonitor.exe` / `WidgetSdk.dll` 匹配 Release / x64 ABI）：
+1. **构建 Release DLL**（注意与宿主 `DeskVitals.exe` / `WidgetSdk.dll` 匹配 Release / x64 ABI）：
    ```powershell
    cmake -B build -A x64
    cmake --build build --config Release
    ```
-2. **拷贝部署**：将生成的 `build/Release/widgets/MinimalWidget/` 目录完整复制至宿主 `DeskMonitor.exe` 同级的 `widgets/` 下。
+2. **拷贝部署**：将生成的 `build/Release/widgets/MinimalWidget/` 目录完整复制至宿主 `DeskVitals.exe` 同级的 `widgets/` 下。
 3. **验证日志与调试**：若插件未加载，可在托盘 **设置 -> 日志** 打开 `app.log` 检查 API 版本匹配情况或清单解析日志。
 4. **多语言目录说明（`lang/*.json`）**：宿主加载插件时会自动以 `widget.json` 中的 `"id"` 作为命名空间前缀，因此插件语言包内直接平铺写法（如 `{ "Menu": "时钟", "Style": "样式" }`）即可，**无需**在外层再包一层 `"WidgetId": { ... }`。
 5. **配置文件智能提示（`schemas/*.schema.json`）**：在插件目录下新增 `schemas/<lang>.schema.json`（如 `zh-CN.schema.json`、`en-US.schema.json`）并通过 `"allOf": [{ "$ref": "../../../schemas/<lang>/widget-base.schema.json" }, ...]` 继承基础组件配置，即可在用户切换语言或打开配置文件时自动获得对应语种的编辑器 `$schema` 提示。
-6. **单元测试支持**：在 `widget_add_plugin(... TESTS MyWidgetTests.cpp)` 中可利用 `MONITOR_CONFIG_DIR` 环境变量创建隔离临时配置目录进行无界面测试。
+6. **单元测试支持**：在 `widget_add_plugin(... TESTS MyWidgetTests.cpp)` 中可利用 `DESKVITALS_CONFIG_DIR` 环境变量创建隔离临时配置目录进行无界面测试。

@@ -1,9 +1,9 @@
 # Plugin Quick Start
 
-Clone [desk-monitor](https://github.com/halo-apps/desk-monitor) (or download the standalone `WidgetSdk` archive from Releases) to get a ready-to-use C++20 plugin development kit **with zero internal host or runtime source code required**:
+Clone [desk-vitals](https://github.com/deskvitals/desk-vitals) (or download the standalone `WidgetSdk` archive from Releases) to get a ready-to-use C++20 plugin development kit **with zero internal host or runtime source code required**:
 
 ```text
-desk-monitor/
+desk-vitals/
 ├── include/          # Public C++20 headers (BaseWidget / Primitives / UI / Datasets / Common)
 ├── lib/WidgetSdk.lib # MSVC x64 Release import library (links at runtime to host WidgetSdk.dll)
 ├── cmake/WidgetPlugin.cmake
@@ -23,8 +23,8 @@ Use `examples/MinimalWidget/` as a starter template:
 cmake_minimum_required(VERSION 3.20)
 project(MinimalWidgetPlugin LANGUAGES CXX)
 
-# Point to cmake/ at the root of desk-monitor (or pass -DWIDGET_SDK_DIR=...)
-list(APPEND CMAKE_MODULE_PATH "<path-to-desk-monitor>/cmake")
+# Point to cmake/ at the root of desk-vitals (or pass -DWIDGET_SDK_DIR=...)
+list(APPEND CMAKE_MODULE_PATH "<path-to-desk-vitals>/cmake")
 include(WidgetPlugin)
 
 widget_add_plugin(MinimalWidget MinimalWidgetPlugin
@@ -164,11 +164,11 @@ DECLARE_WIDGET_PLUGIN(MyWidget)
 
 ## 3. Build & Deploy
 
-1. **Build Release x64 DLL** (matching the host `DeskMonitor.exe` / `WidgetSdk.dll` ABI):
+1. **Build Release x64 DLL** (matching the host `DeskVitals.exe` / `WidgetSdk.dll` ABI):
    ```powershell
    cmake -B build -A x64
    cmake --build build --config Release
    ```
-2. **Deploy**: Copy the generated `build/Release/widgets/Minimal/` (or `Clock/`) folder into the `widgets/` directory next to `DeskMonitor.exe` and restart the app.
+2. **Deploy**: Copy the generated `build/Release/widgets/Minimal/` (or `Clock/`) folder into the `widgets/` directory next to `DeskVitals.exe` and restart the app.
 3. **Localization (`lang/*.json`)**: The host automatically prefixes plugin translations with the `"id"` defined in `widget.json`, so keep keys flat inside your plugin language files (e.g., `{ "Menu": "Clock", "Style": "Style" }`) without an outer `"WidgetId"` wrapper.
 4. **Localized Config IntelliSense (`schemas/*.schema.json`)**: Add `schemas/<lang>.schema.json` under your plugin folder referencing `../../../schemas/<lang>/widget-base.schema.json` inside `allOf` so users automatically get localized `$schema` autocomplete and descriptions when editing configs.

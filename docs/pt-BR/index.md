@@ -1,4 +1,4 @@
-# Documentação do DeskMonitor
+# Documentação do DeskVitals
 
 > Monitor de área de trabalho nativo em Win32 / C++20 leve para hardware, rede e servidores remotos, com extensões dinâmicas de plugins e layouts declarativos em JSON.
 

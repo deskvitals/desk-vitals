@@ -1,6 +1,6 @@
 # Widgets integrados
 
-O DeskMonitor traz seis widgets integrados, todos com suporte à criação de múltiplas instâncias para que você posicione vários cartões ao mesmo tempo e os vincule à máquina local ou a diferentes servidores remotos. Por padrão, os widgets exibem o nome da instância (como `Status_1`, `Traffic_1`, `Disk_1`, `Table_1`), ou o seu `"Name"` personalizado caso você os renomeie.
+O DeskVitals traz seis widgets integrados, todos com suporte à criação de múltiplas instâncias para que você posicione vários cartões ao mesmo tempo e os vincule à máquina local ou a diferentes servidores remotos. Por padrão, os widgets exibem o nome da instância (como `Status_1`, `Traffic_1`, `Disk_1`, `Table_1`), ou o seu `"Name"` personalizado caso você os renomeie.
 
 ---
 

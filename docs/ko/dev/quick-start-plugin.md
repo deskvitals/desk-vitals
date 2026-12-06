@@ -1,9 +1,9 @@
 # 플러그인 빠른 시작
 
-[desk-monitor](https://github.com/halo-apps/desk-monitor)를 복제(또는 Releases에서 독립형 `WidgetSdk` 아카이브 다운로드)하면 **내부 호스트나 런타임 소스 코드 없이도 바로 사용할 수 있는** C++20 플러그인 개발 키트를 얻을 수 있습니다:
+[desk-vitals](https://github.com/deskvitals/desk-vitals)를 복제(또는 Releases에서 독립형 `WidgetSdk` 아카이브 다운로드)하면 **내부 호스트나 런타임 소스 코드 없이도 바로 사용할 수 있는** C++20 플러그인 개발 키트를 얻을 수 있습니다:
 
 ```text
-desk-monitor/
+desk-vitals/
 ├── include/          # 공개 C++20 헤더(BaseWidget / Primitives / UI / Datasets / Common)
 ├── lib/WidgetSdk.lib # MSVC x64 Release 임포트 라이브러리(런타임에 호스트 WidgetSdk.dll과 링크)
 ├── cmake/WidgetPlugin.cmake
@@ -23,8 +23,8 @@ desk-monitor/
 cmake_minimum_required(VERSION 3.20)
 project(MinimalWidgetPlugin LANGUAGES CXX)
 
-# Point to cmake/ at the root of desk-monitor (or pass -DWIDGET_SDK_DIR=...)
-list(APPEND CMAKE_MODULE_PATH "<path-to-desk-monitor>/cmake")
+# Point to cmake/ at the root of desk-vitals (or pass -DWIDGET_SDK_DIR=...)
+list(APPEND CMAKE_MODULE_PATH "<path-to-desk-vitals>/cmake")
 include(WidgetPlugin)
 
 widget_add_plugin(MinimalWidget MinimalWidgetPlugin
@@ -164,11 +164,11 @@ DECLARE_WIDGET_PLUGIN(MyWidget)
 
 ## 3. 빌드 및 배포
 
-1. **Release x64 DLL 빌드** (호스트 `DeskMonitor.exe` / `WidgetSdk.dll` ABI와 일치):
+1. **Release x64 DLL 빌드** (호스트 `DeskVitals.exe` / `WidgetSdk.dll` ABI와 일치):
    ```powershell
    cmake -B build -A x64
    cmake --build build --config Release
    ```
-2. **배포**: 생성된 `build/Release/widgets/Minimal/` (또는 `Clock/`) 폴더를 `DeskMonitor.exe` 옆의 `widgets/` 디렉터리에 복사한 후 앱을 다시 시작합니다.
+2. **배포**: 생성된 `build/Release/widgets/Minimal/` (또는 `Clock/`) 폴더를 `DeskVitals.exe` 옆의 `widgets/` 디렉터리에 복사한 후 앱을 다시 시작합니다.
 3. **로컬라이제이션 (`lang/*.json`)**: 호스트가 `widget.json`에 정의된 `"id"`를 플러그인 번역 앞에 자동으로 붙이므로, 플러그인 언어 파일 내부의 키는 바깥쪽 `"WidgetId"` 래퍼 없이 평면적으로 유지하세요(예: `{ "Menu": "Clock", "Style": "Style" }`).
 4. **현지화된 설정 IntelliSense (`schemas/*.schema.json`)**: 플러그인 폴더 아래에 `allOf` 내부에서 `../../../schemas/<lang>/widget-base.schema.json`을 참조하는 `schemas/<lang>.schema.json`을 추가하면 사용자가 설정을 편집할 때 현지화된 `$schema` 자동 완성과 설명을 자동으로 받을 수 있습니다.

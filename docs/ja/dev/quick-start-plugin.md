@@ -1,9 +1,9 @@
 # プラグイン開発クイックスタート
 
-[desk-monitor](https://github.com/halo-apps/desk-monitor) をクローン（または Releases からスタンドアロンの `WidgetSdk` アーカイブをダウンロード）するだけで、**ホストやランタイムの内部ソースコードを一切必要とせずに** すぐ使える C++20 プラグイン開発キットを入手できます：
+[desk-vitals](https://github.com/deskvitals/desk-vitals) をクローン（または Releases からスタンドアロンの `WidgetSdk` アーカイブをダウンロード）するだけで、**ホストやランタイムの内部ソースコードを一切必要とせずに** すぐ使える C++20 プラグイン開発キットを入手できます：
 
 ```text
-desk-monitor/
+desk-vitals/
 ├── include/          # 公開 C++20 ヘッダー（BaseWidget / Primitives / UI / Datasets / Common）
 ├── lib/WidgetSdk.lib # MSVC x64 Release インポートライブラリ（実行時はホストの WidgetSdk.dll にリンク）
 ├── cmake/WidgetPlugin.cmake
@@ -23,8 +23,8 @@ desk-monitor/
 cmake_minimum_required(VERSION 3.20)
 project(MinimalWidgetPlugin LANGUAGES CXX)
 
-# desk-monitor ルートの cmake/ を指定（または -DWIDGET_SDK_DIR=... を渡す）
-list(APPEND CMAKE_MODULE_PATH "<path-to-desk-monitor>/cmake")
+# desk-vitals ルートの cmake/ を指定（または -DWIDGET_SDK_DIR=... を渡す）
+list(APPEND CMAKE_MODULE_PATH "<path-to-desk-vitals>/cmake")
 include(WidgetPlugin)
 
 widget_add_plugin(MinimalWidget MinimalWidgetPlugin
@@ -164,11 +164,11 @@ DECLARE_WIDGET_PLUGIN(MyWidget)
 
 ## 3. ビルドとデプロイ
 
-1. **Release x64 DLL のビルド**（ホストの `DeskMonitor.exe` / `WidgetSdk.dll` の ABI に合わせる）：
+1. **Release x64 DLL のビルド**（ホストの `DeskVitals.exe` / `WidgetSdk.dll` の ABI に合わせる）：
    ```powershell
    cmake -B build -A x64
    cmake --build build --config Release
    ```
-2. **デプロイ**：生成された `build/Release/widgets/Minimal/`（または `Clock/`）フォルダを `DeskMonitor.exe` と同じ階層の `widgets/` ディレクトリにコピーし、アプリを再起動します。
+2. **デプロイ**：生成された `build/Release/widgets/Minimal/`（または `Clock/`）フォルダを `DeskVitals.exe` と同じ階層の `widgets/` ディレクトリにコピーし、アプリを再起動します。
 3. **ローカライズ（`lang/*.json`）**：ホストは `widget.json` で定義された `"id"` をプラグイン翻訳のプレフィックスとして自動付与するため、プラグインの言語ファイル内では外側の `"WidgetId"` ラッパーを付けずフラットなキー構成（例：`{ "Menu": "時計", "Style": "スタイル" }`）にしてください。
 4. **ローカライズ済み設定 IntelliSense（`schemas/*.schema.json`）**：プラグインフォルダ配下に `schemas/<lang>.schema.json` を追加し、`allOf` 内で `../../../schemas/<lang>/widget-base.schema.json` を参照することで、ユーザーは設定編集時にローカライズされた `$schema` の自動補完と説明を自動的に利用できます。

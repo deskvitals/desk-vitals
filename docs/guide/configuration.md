@@ -5,7 +5,7 @@
 默认情况下，用户数据持久化保存在 Windows 漫游配置目录：
 
 ```text
-%APPDATA%\DeskMonitor\
+%APPDATA%\DeskVitals\
 ├── app.json                    # 全局配置（ConfigVersion、自启、语言、单位样式等）
 ├── backups\                    # 配置版本自动升级前留存的快照备份目录
 ├── datasets\                   # 数据源配置文件目录
@@ -20,7 +20,7 @@
 ```
 
 > [!TIP]
-> 如需便携版或多环境隔离，可在启动前设置环境变量 `MONITOR_CONFIG_DIR` 指向任意自定义目录，程序将完全从该目录读写 `app.json`、`datasets/`、`widgets/` 与 `log/`。
+> 如需便携版或多环境隔离，可在启动前设置环境变量 `DESKVITALS_CONFIG_DIR` 指向任意自定义目录，程序将完全从该目录读写 `app.json`、`datasets/`、`widgets/` 与 `log/`。
 
 ---
 

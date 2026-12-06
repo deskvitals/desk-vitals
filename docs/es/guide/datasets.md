@@ -1,6 +1,6 @@
 # Gestión de conjuntos de datos
 
-DeskMonitor desacopla la **recolección de datos** del **renderizado de widgets**. Sin importar cuántos widgets observen tu máquina local o un servidor remoto, el host mantiene un único canal de recolector compartido y sondea únicamente la unión de las banderas `MetricField` solicitadas por los widgets visibles.
+DeskVitals desacopla la **recolección de datos** del **renderizado de widgets**. Sin importar cuántos widgets observen tu máquina local o un servidor remoto, el host mantiene un único canal de recolector compartido y sondea únicamente la unión de las banderas `MetricField` solicitadas por los widgets visibles.
 
 ---
 

@@ -1,6 +1,6 @@
 # 아키텍처 및 SDK 개요
 
-DeskMonitor는 호스트 애플리케이션을 다시 빌드하지 않고도 서드파티 데스크톱 위젯을 독립적으로 빌드, 배포 및 업데이트할 수 있도록 분리된 **"마이크로 호스트 + 공유 WidgetSdk + 동적 플러그인 DLL"** 아키텍처를 사용합니다.
+DeskVitals는 호스트 애플리케이션을 다시 빌드하지 않고도 서드파티 데스크톱 위젯을 독립적으로 빌드, 배포 및 업데이트할 수 있도록 분리된 **"마이크로 호스트 + 공유 WidgetSdk + 동적 플러그인 DLL"** 아키텍처를 사용합니다.
 
 ---
 
@@ -9,14 +9,14 @@ DeskMonitor는 호스트 애플리케이션을 다시 빌드하지 않고도 서
 | 모듈 | 아티팩트 | 역할 |
 | :--- | :--- | :--- |
 | **WidgetSdk** | `WidgetSdk.dll` + 공개 `include/` 및 `lib/` | 위젯 기본 클래스(`BaseWidget`), 창 호스트(`FloatingWindowHost`), GDI+/DComp 렌더러(`LayeredCanvas`/`RenderHelper`), 선언형 JSON 프리미티브(`Primitives`), 메뉴 트리(`MenuTree`/`MenuBuilder`), 로컬라이제이션(`I18n`) 및 데이터셋 규약(`IDatasetManager`/`DatasetSnapshot`)을 내보냄 |
-| **DeskMonitor Host** | `DeskMonitor.exe` | 단일 인스턴스 관리, 트레이 컨트롤러, 플러그인 검색(`WidgetLoader`), 텔레메트리 오케스트레이션(`TelemetryEngine`/`DatasetManager`) 및 전체 화면 감지(`ScreenDetector`) |
+| **DeskVitals Host** | `DeskVitals.exe` | 단일 인스턴스 관리, 트레이 컨트롤러, 플러그인 검색(`WidgetLoader`), 텔레메트리 오케스트레이션(`TelemetryEngine`/`DatasetManager`) 및 전체 화면 감지(`ScreenDetector`) |
 | **Widget Plugin** | `widgets/<Id>/<Entry>.dll` | 사용자 지정 렌더링, 하위 메뉴 및 온디맨드 데이터셋 구독을 구현하는 독립형 C++20 DLL |
 
 ---
 
 ## 2. 플러그인 디렉터리 규칙
 
-시작 시 `WidgetLoader`는 `DeskMonitor.exe` 옆의 `widgets/<WidgetId>/`를 스캔합니다. 각 플러그인 폴더에는 최소한 `widget.json`과 진입 DLL이 필요합니다:
+시작 시 `WidgetLoader`는 `DeskVitals.exe` 옆의 `widgets/<WidgetId>/`를 스캔합니다. 각 플러그인 폴더에는 최소한 `widget.json`과 진입 DLL이 필요합니다:
 
 ```text
 widgets/
@@ -51,7 +51,7 @@ widgets/
 - `entry`: 플러그인 DLL 파일 이름.
 - `enabled`: 호스트가 이 플러그인을 로드할지 여부를 제어합니다.
 - `multiple`:
-  - `false` (단일 인스턴스): 설정이 `%APPDATA%\DeskMonitor\widgets\<WidgetId>.json`에 저장되며 `DECLARE_WIDGET_PLUGIN`을 통해 내보냅니다.
+  - `false` (단일 인스턴스): 설정이 `%APPDATA%\DeskVitals\widgets\<WidgetId>.json`에 저장되며 `DECLARE_WIDGET_PLUGIN`을 통해 내보냅니다.
   - `true` (다중 인스턴스): 트레이 메뉴에서 인스턴스 생성/삭제를 지원하며 설정이 `widgets\<WidgetId>_<InstanceId>.json`에 저장되고 `DECLARE_MULTI_WIDGET_PLUGIN`을 통해 내보냅니다.
 
 ---

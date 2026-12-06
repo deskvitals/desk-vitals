@@ -1,6 +1,6 @@
 # Architecture & SDK Overview
 
-DeskMonitor uses a decoupled **"Micro-Host + Shared WidgetSdk + Dynamic Plugin DLL"** architecture so third-party desktop widgets can be built, shipped, and updated independently without rebuilding the host application.
+DeskVitals uses a decoupled **"Micro-Host + Shared WidgetSdk + Dynamic Plugin DLL"** architecture so third-party desktop widgets can be built, shipped, and updated independently without rebuilding the host application.
 
 ---
 
@@ -9,14 +9,14 @@ DeskMonitor uses a decoupled **"Micro-Host + Shared WidgetSdk + Dynamic Plugin D
 | Module | Artifact | Responsibilities |
 | :--- | :--- | :--- |
 | **WidgetSdk** | `WidgetSdk.dll` + public `include/` & `lib/` | Exports widget base classes (`BaseWidget`), window host (`FloatingWindowHost`), GDI+/DComp renderers (`LayeredCanvas`/`RenderHelper`), declarative JSON primitives (`Primitives`), menu tree (`MenuTree`/`MenuBuilder`), localization (`I18n`), and dataset contracts (`IDatasetManager`/`DatasetSnapshot`) |
-| **DeskMonitor Host** | `DeskMonitor.exe` | Single-instance management, tray controller, plugin discovery (`WidgetLoader`), telemetry orchestration (`TelemetryEngine`/`DatasetManager`), and full-screen detection (`ScreenDetector`) |
+| **DeskVitals Host** | `DeskVitals.exe` | Single-instance management, tray controller, plugin discovery (`WidgetLoader`), telemetry orchestration (`TelemetryEngine`/`DatasetManager`), and full-screen detection (`ScreenDetector`) |
 | **Widget Plugin** | `widgets/<Id>/<Entry>.dll` | Standalone C++20 DLL implementing custom rendering, submenus, and on-demand dataset subscriptions |
 
 ---
 
 ## 2. Plugin Directory Convention
 
-At startup, `WidgetLoader` scans `widgets/<WidgetId>/` next to `DeskMonitor.exe`. Each plugin folder requires at least `widget.json` and the entry DLL:
+At startup, `WidgetLoader` scans `widgets/<WidgetId>/` next to `DeskVitals.exe`. Each plugin folder requires at least `widget.json` and the entry DLL:
 
 ```text
 widgets/
@@ -51,7 +51,7 @@ widgets/
 - `entry`: Plugin DLL filename.
 - `enabled`: Controls whether the host loads this plugin.
 - `multiple`:
-  - `false` (single-instance): Config stored at `%APPDATA%\DeskMonitor\widgets\<WidgetId>.json`; export via `DECLARE_WIDGET_PLUGIN`.
+  - `false` (single-instance): Config stored at `%APPDATA%\DeskVitals\widgets\<WidgetId>.json`; export via `DECLARE_WIDGET_PLUGIN`.
   - `true` (multi-instance): Supports creating/deleting instances from the tray menu; config stored at `widgets\<WidgetId>_<InstanceId>.json`; export via `DECLARE_MULTI_WIDGET_PLUGIN`.
 
 ---

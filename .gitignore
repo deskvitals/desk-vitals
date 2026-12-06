@@ -34,6 +34,5 @@ $RECYCLE.BIN/
 ## CMake & C++ Build
 build/
 dist/
-out/
 CMakeSettings.json
 store/dist/

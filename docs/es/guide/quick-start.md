@@ -8,7 +8,7 @@
 
 ## Primer inicio y menú de la bandeja
 
-Tras iniciar `DeskMonitor.exe`, no aparece ninguna ventana principal intrusiva. La aplicación permanece discretamente en la bandeja del sistema y carga los widgets de escritorio habilitados.
+Tras iniciar `DeskVitals.exe`, no aparece ninguna ventana principal intrusiva. La aplicación permanece discretamente en la bandeja del sistema y carga los widgets de escritorio habilitados.
 
 Haz clic derecho en el icono de la bandeja para acceder a tres secciones del menú de arriba a abajo:
 

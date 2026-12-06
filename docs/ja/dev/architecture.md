@@ -1,6 +1,6 @@
 # アーキテクチャと SDK 概要
 
-DeskMonitor は分離された **「マイクロホスト（Micro-Host） + 共有 WidgetSdk（Shared WidgetSdk） + 動的プラグイン DLL（Dynamic Plugin DLL）」** アーキテクチャを採用しており、ホストアプリケーションを再ビルドすることなくサードパーティ製デスクトップウィジェットを個別にビルド・配布・更新できます。
+DeskVitals は分離された **「マイクロホスト（Micro-Host） + 共有 WidgetSdk（Shared WidgetSdk） + 動的プラグイン DLL（Dynamic Plugin DLL）」** アーキテクチャを採用しており、ホストアプリケーションを再ビルドすることなくサードパーティ製デスクトップウィジェットを個別にビルド・配布・更新できます。
 
 ---
 
@@ -9,14 +9,14 @@ DeskMonitor は分離された **「マイクロホスト（Micro-Host） + 共�
 | モジュール | 成果物 | 責務 |
 | :--- | :--- | :--- |
 | **WidgetSdk** | `WidgetSdk.dll` + 公開 `include/` & `lib/` | ウィジェット基底クラス（`BaseWidget`）、ウィンドウホスト（`FloatingWindowHost`）、GDI+/DComp レンダラー（`LayeredCanvas`/`RenderHelper`）、宣言的 JSON プリミティブ（`Primitives`）、メニューツリー（`MenuTree`/`MenuBuilder`）、国際化（`I18n`）、およびデータセット契約（`IDatasetManager`/`DatasetSnapshot`）をエクスポート |
-| **DeskMonitor Host** | `DeskMonitor.exe` | 単一インスタンス管理、トレイコントローラー、プラグイン検出（`WidgetLoader`）、テレメトリオーケストレーション（`TelemetryEngine`/`DatasetManager`）、およびフルスクリーン検出（`ScreenDetector`） |
+| **DeskVitals Host** | `DeskVitals.exe` | 単一インスタンス管理、トレイコントローラー、プラグイン検出（`WidgetLoader`）、テレメトリオーケストレーション（`TelemetryEngine`/`DatasetManager`）、およびフルスクリーン検出（`ScreenDetector`） |
 | **Widget Plugin** | `widgets/<Id>/<Entry>.dll` | カスタム描画、サブメニュー、オンデマンドデータセットサブスクリプションを実装する独立した C++20 DLL |
 
 ---
 
 ## 2. プラグインディレクトリの規約
 
-起動時、`WidgetLoader` は `DeskMonitor.exe` と同じ階層の `widgets/<WidgetId>/` をスキャンします。各プラグインフォルダには最低限 `widget.json` とエントリ DLL が必要です：
+起動時、`WidgetLoader` は `DeskVitals.exe` と同じ階層の `widgets/<WidgetId>/` をスキャンします。各プラグインフォルダには最低限 `widget.json` とエントリ DLL が必要です：
 
 ```text
 widgets/
@@ -51,7 +51,7 @@ widgets/
 - `entry`：プラグイン DLL のファイル名。
 - `enabled`：ホストがこのプラグインを読み込むかどうかを制御します。
 - `multiple`：
-  - `false`（シングルインスタンス）：設定は `%APPDATA%\DeskMonitor\widgets\<WidgetId>.json` に保存され、`DECLARE_WIDGET_PLUGIN` でエクスポートします。
+  - `false`（シングルインスタンス）：設定は `%APPDATA%\DeskVitals\widgets\<WidgetId>.json` に保存され、`DECLARE_WIDGET_PLUGIN` でエクスポートします。
   - `true`（マルチインスタンス）：トレイメニューからインスタンスの作成/削除が可能になり、設定は `widgets\<WidgetId>_<InstanceId>.json` に保存され、`DECLARE_MULTI_WIDGET_PLUGIN` でエクスポートします。
 
 ---

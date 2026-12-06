@@ -5,7 +5,7 @@
 기본적으로 사용자 설정은 Windows 로밍 AppData에 저장됩니다:
 
 ```text
-%APPDATA%\DeskMonitor\
+%APPDATA%\DeskVitals\
 ├── app.json                    # 전역 설정(ConfigVersion, 자동 시작, 언어, 단위 등)
 ├── backups\                    # 설정 스키마 마이그레이션 전 저장되는 자동 스냅샷
 ├── datasets\                   # 데이터셋 설정 파일
@@ -20,13 +20,13 @@
 ```
 
 > [!TIP]
-> 포터블 구성이나 다중 프로필 분리를 원한다면 DeskMonitor를 실행하기 전에 환경 변수 `MONITOR_CONFIG_DIR`을 원하는 디렉터리로 설정하세요. 모든 설정, 데이터셋, 위젯 및 로그 파일이 해당 경로에서 읽고 쓰여집니다.
+> 포터블 구성이나 다중 프로필 분리를 원한다면 DeskVitals를 실행하기 전에 환경 변수 `DESKVITALS_CONFIG_DIR`을 원하는 디렉터리로 설정하세요. 모든 설정, 데이터셋, 위젯 및 로그 파일이 해당 경로에서 읽고 쓰여집니다.
 
 ---
 
 ## 2. 전역 단위 체계 (Tray -> Settings -> Units)
 
-DeskMonitor는 두 가지 서식 스타일과 독립적인 초당 비트(bps) 토글을 제공합니다:
+DeskVitals는 두 가지 서식 스타일과 독립적인 초당 비트(bps) 토글을 제공합니다:
 
 - **Compact (기본값)**: 초단축, 최소 공간 차지 서식(예: `1.2M/s`, `850K`).
 - **Standard**: 전체 바이트 단위 서식(예: `1.2 MB/s`, `850 KB`).
@@ -54,7 +54,7 @@ DeskMonitor는 두 가지 서식 스타일과 독립적인 초당 비트(bps) �
 
 ## 4. JSON Schema IntelliSense 및 사용자 지정 스타일링
 
-위젯이나 데이터셋에서 **Config**를 열 때마다 DeskMonitor는 JSON 파일 상단에 현지화된 `$schema` URI를 기록합니다. VS Code나 최신 에디터에서 열면 자동 완성, 열거형 힌트 및 필드 설명이 제공됩니다.
+위젯이나 데이터셋에서 **Config**를 열 때마다 DeskVitals는 JSON 파일 상단에 현지화된 `$schema` URI를 기록합니다. VS Code나 최신 에디터에서 열면 자동 완성, 열거형 힌트 및 필드 설명이 제공됩니다.
 
 주요 고급 사용자 지정 옵션:
 

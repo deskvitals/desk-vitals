@@ -8,7 +8,7 @@
 
 ## Erster Start & Tray-Menü
 
-Nach dem Start von `DeskMonitor.exe` öffnet sich kein überladenes Hauptfenster. Die Anwendung läuft unauffällig im Infobereich (System Tray) und lädt die aktivierten Desktop-Widgets.
+Nach dem Start von `DeskVitals.exe` öffnet sich kein überladenes Hauptfenster. Die Anwendung läuft unauffällig im Infobereich (System Tray) und lädt die aktivierten Desktop-Widgets.
 
 Ein Rechtsklick auf das Tray-Symbol öffnet von oben nach unten drei Menübereiche:
 

@@ -1,9 +1,9 @@
 # 外掛開發快速入門
 
-複製 [desk-monitor](https://github.com/halo-apps/desk-monitor)（或從 Releases 下載獨立的 `WidgetSdk` 壓縮檔），即可取得開箱即用的 C++20 外掛開發套件，**完全無需主程式或執行階段內部原始碼**：
+複製 [desk-vitals](https://github.com/deskvitals/desk-vitals)（或從 Releases 下載獨立的 `WidgetSdk` 壓縮檔），即可取得開箱即用的 C++20 外掛開發套件，**完全無需主程式或執行階段內部原始碼**：
 
 ```text
-desk-monitor/
+desk-vitals/
 ├── include/          # 公開 C++20 標頭檔（BaseWidget / Primitives / UI / Datasets / Common）
 ├── lib/WidgetSdk.lib # MSVC x64 Release 匯入程式庫（執行階段連結至宿主 WidgetSdk.dll）
 ├── cmake/WidgetPlugin.cmake
@@ -23,8 +23,8 @@ desk-monitor/
 cmake_minimum_required(VERSION 3.20)
 project(MinimalWidgetPlugin LANGUAGES CXX)
 
-# 指向 desk-monitor 根目錄的 cmake/（或傳入 -DWIDGET_SDK_DIR=...）
-list(APPEND CMAKE_MODULE_PATH "<path-to-desk-monitor>/cmake")
+# 指向 desk-vitals 根目錄的 cmake/（或傳入 -DWIDGET_SDK_DIR=...）
+list(APPEND CMAKE_MODULE_PATH "<path-to-desk-vitals>/cmake")
 include(WidgetPlugin)
 
 widget_add_plugin(MinimalWidget MinimalWidgetPlugin
@@ -164,11 +164,11 @@ DECLARE_WIDGET_PLUGIN(MyWidget)
 
 ## 3. 編譯與部署
 
-1. **建置 Release x64 DLL**（需與宿主 `DeskMonitor.exe` / `WidgetSdk.dll` 的 ABI 一致）：
+1. **建置 Release x64 DLL**（需與宿主 `DeskVitals.exe` / `WidgetSdk.dll` 的 ABI 一致）：
    ```powershell
    cmake -B build -A x64
    cmake --build build --config Release
    ```
-2. **部署**：將產生的 `build/Release/widgets/Minimal/`（或 `Clock/`）資料夾複製到 `DeskMonitor.exe` 同層的 `widgets/` 目錄下，並重新啟動應用程式。
+2. **部署**：將產生的 `build/Release/widgets/Minimal/`（或 `Clock/`）資料夾複製到 `DeskVitals.exe` 同層的 `widgets/` 目錄下，並重新啟動應用程式。
 3. **在地化（`lang/*.json`）**：宿主會自動為外掛翻譯加上 `widget.json` 中定義的 `"id"` 前綴，因此請在外掛語系檔內保持扁平鍵值（例如 `{ "Menu": "時鐘", "Style": "樣式" }`），無須再包一層 `"WidgetId"`。
 4. **在地化設定智慧提示（`schemas/*.schema.json`）**：在外掛資料夾下新增 `schemas/<lang>.schema.json`，並於 `allOf` 中參照 `../../../schemas/<lang>/widget-base.schema.json`，使用者在編輯設定檔時即可自動獲得在地化的 `$schema` 自動補全與欄位說明。

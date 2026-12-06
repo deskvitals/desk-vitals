@@ -1,6 +1,6 @@
 # Built-in Widgets
 
-DeskMonitor ships with six built-in widgets, each supporting multi-instance creation so you can place multiple cards simultaneously and bind them to local or different remote servers. By default, widgets show their instance name (such as `Status_1`, `Traffic_1`, `Disk_1`, `Table_1`), or your custom `"Name"` if renamed.
+DeskVitals ships with six built-in widgets, each supporting multi-instance creation so you can place multiple cards simultaneously and bind them to local or different remote servers. By default, widgets show their instance name (such as `Status_1`, `Traffic_1`, `Disk_1`, `Table_1`), or your custom `"Name"` if renamed.
 
 ---
 

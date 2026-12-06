@@ -8,7 +8,7 @@
 
 ## First Launch & Tray Menu
 
-After launching `DeskMonitor.exe`, no cluttered main window pops up. The app lives quietly in the system tray and loads enabled desktop widgets.
+After launching `DeskVitals.exe`, no cluttered main window pops up. The app lives quietly in the system tray and loads enabled desktop widgets.
 
 Right-click the tray icon to access three menu sections from top to bottom:
 

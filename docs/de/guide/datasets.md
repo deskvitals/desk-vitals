@@ -1,6 +1,6 @@
 # Datenquellen-Verwaltung
 
-DeskMonitor entkoppelt die **Datenerfassung** vom **Widget-Rendering**. Unabhängig davon, wie viele Widgets Ihren lokalen Rechner oder einen Remote-Server beobachten, verwaltet der Host einen einzigen gemeinsamen Kollektorkanal und fragt nur die Vereinigungsmenge der von sichtbaren Widgets angeforderten `MetricField`-Flags ab.
+DeskVitals entkoppelt die **Datenerfassung** vom **Widget-Rendering**. Unabhängig davon, wie viele Widgets Ihren lokalen Rechner oder einen Remote-Server beobachten, verwaltet der Host einen einzigen gemeinsamen Kollektorkanal und fragt nur die Vereinigungsmenge der von sichtbaren Widgets angeforderten `MetricField`-Flags ab.
 
 ---
 

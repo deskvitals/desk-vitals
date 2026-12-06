@@ -1,6 +1,6 @@
 # Arquitectura y resumen del SDK
 
-DeskMonitor emplea una arquitectura desacoplada de **"Micro-Host + WidgetSdk compartido + DLL de plugin dinámico"** para que los widgets de escritorio de terceros puedan compilarse, distribuirse y actualizarse de forma independiente sin recompilar la aplicación anfitriona.
+DeskVitals emplea una arquitectura desacoplada de **"Micro-Host + WidgetSdk compartido + DLL de plugin dinámico"** para que los widgets de escritorio de terceros puedan compilarse, distribuirse y actualizarse de forma independiente sin recompilar la aplicación anfitriona.
 
 ---
 
@@ -9,14 +9,14 @@ DeskMonitor emplea una arquitectura desacoplada de **"Micro-Host + WidgetSdk com
 | Módulo | Artefacto | Responsabilidades |
 | :--- | :--- | :--- |
 | **WidgetSdk** | `WidgetSdk.dll` + `include/` y `lib/` públicos | Exporta clases base de widgets (`BaseWidget`), host de ventana (`FloatingWindowHost`), renderizadores GDI+/DComp (`LayeredCanvas`/`RenderHelper`), primitivas declarativas JSON (`Primitives`), árbol de menús (`MenuTree`/`MenuBuilder`), localización (`I18n`) y contratos de conjuntos de datos (`IDatasetManager`/`DatasetSnapshot`) |
-| **DeskMonitor Host** | `DeskMonitor.exe` | Gestión de instancia única, controlador de bandeja, descubrimiento de plugins (`WidgetLoader`), orquestación de telemetría (`TelemetryEngine`/`DatasetManager`) y detección de pantalla completa (`ScreenDetector`) |
+| **DeskVitals Host** | `DeskVitals.exe` | Gestión de instancia única, controlador de bandeja, descubrimiento de plugins (`WidgetLoader`), orquestación de telemetría (`TelemetryEngine`/`DatasetManager`) y detección de pantalla completa (`ScreenDetector`) |
 | **Widget Plugin** | `widgets/<Id>/<Entry>.dll` | DLL independiente en C++20 que implementa renderizado personalizado, submenús y suscripciones a conjuntos de datos bajo demanda |
 
 ---
 
 ## 2. Convención del directorio de plugins
 
-Al iniciarse, `WidgetLoader` escanea `widgets/<WidgetId>/` junto a `DeskMonitor.exe`. Cada carpeta de plugin requiere al menos `widget.json` y la DLL de entrada:
+Al iniciarse, `WidgetLoader` escanea `widgets/<WidgetId>/` junto a `DeskVitals.exe`. Cada carpeta de plugin requiere al menos `widget.json` y la DLL de entrada:
 
 ```text
 widgets/
@@ -51,7 +51,7 @@ widgets/
 - `entry`: Nombre del archivo DLL del plugin.
 - `enabled`: Controla si el host carga este plugin.
 - `multiple`:
-  - `false` (instancia única): Configuración almacenada en `%APPDATA%\DeskMonitor\widgets\<WidgetId>.json`; se exporta mediante `DECLARE_WIDGET_PLUGIN`.
+  - `false` (instancia única): Configuración almacenada en `%APPDATA%\DeskVitals\widgets\<WidgetId>.json`; se exporta mediante `DECLARE_WIDGET_PLUGIN`.
   - `true` (multiinstancia): Admite crear y eliminar instancias desde el menú de la bandeja; configuración almacenada en `widgets\<WidgetId>_<InstanceId>.json`; se exporta mediante `DECLARE_MULTI_WIDGET_PLUGIN`.
 
 ---
