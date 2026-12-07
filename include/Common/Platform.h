@@ -5,15 +5,11 @@
 #if defined(_WIN32) || defined(_WIN64)
     #define MON_PLATFORM_WINDOWS 1
     #define MON_PLATFORM_MACOS   0
-    #define MON_PLATFORM_LINUX   0
 #elif defined(__APPLE__)
     #define MON_PLATFORM_WINDOWS 0
     #define MON_PLATFORM_MACOS   1
-    #define MON_PLATFORM_LINUX   0
 #else
-    #define MON_PLATFORM_WINDOWS 0
-    #define MON_PLATFORM_MACOS   0
-    #define MON_PLATFORM_LINUX   1
+    #error "DeskVitals desktop client only supports Windows and macOS."
 #endif
 
 namespace Monitor {

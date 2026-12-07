@@ -6,7 +6,7 @@
 
 namespace Monitor {
 
-// 跨平台轻量 2D 绘制接口（Windows -> GDI+，macOS -> CoreGraphics/CoreText，Linux -> Cairo/Pango）
+// 跨平台轻量 2D 绘制接口（Windows -> GDI+，macOS -> CoreGraphics/CoreText）
 class WIDGETSDK_API ICanvas {
 public:
     virtual ~ICanvas() = default;

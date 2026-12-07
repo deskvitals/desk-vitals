@@ -72,7 +72,7 @@ struct LicenseDialogCallbacks {
     std::function<void()> onBuy;
 };
 
-// 跨平台系统托盘契约（Windows -> Shell_NotifyIconW，macOS -> NSStatusItem，Linux -> StatusNotifierItem/AppIndicator）
+// 跨平台系统托盘契约（Windows -> Shell_NotifyIconW，macOS -> NSStatusItem）
 class WIDGETSDK_API ITrayIcon {
 public:
     virtual ~ITrayIcon() = default;
@@ -118,7 +118,7 @@ public:
     virtual void OnWindowDestroyedUnexpectedly() = 0;
 };
 
-// 跨平台桌面挂件窗口契约（Windows -> Layered/DComp HWND，macOS -> NSWindow，Linux -> X11/layer-shell）
+// 跨平台桌面挂件窗口契约（Windows -> Layered/DComp HWND，macOS -> NSWindow）
 class WIDGETSDK_API IPlatformWindow {
 public:
     virtual ~IPlatformWindow() = default;

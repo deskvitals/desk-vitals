@@ -29,15 +29,7 @@ function(widget_add_plugin WIDGET_ID TARGET_NAME)
             INSTALL_RPATH "@loader_path;@loader_path/../..;@executable_path"
         )
     else()
-        target_link_libraries(${TARGET_NAME} PRIVATE
-            "${WIDGET_SDK_ROOT}/lib/libWidgetSdk.so"
-            ${ARG_EXTRA_LIBS}
-        )
-        set_target_properties(${TARGET_NAME} PROPERTIES
-            PREFIX ""
-            BUILD_RPATH "$ORIGIN:$ORIGIN/../..:${WIDGET_SDK_ROOT}/lib"
-            INSTALL_RPATH "$ORIGIN:$ORIGIN/../.."
-        )
+        message(FATAL_ERROR "WidgetSdk only supports Windows and macOS.")
     endif()
 
     if (MSVC)
@@ -102,13 +94,6 @@ function(widget_add_plugin WIDGET_ID TARGET_NAME)
             )
             set_target_properties(${TEST_TARGET} PROPERTIES
                 BUILD_RPATH "${WIDGET_SDK_ROOT}/lib;@executable_path"
-            )
-        else()
-            target_link_libraries(${TEST_TARGET} PRIVATE
-                "${WIDGET_SDK_ROOT}/lib/libWidgetSdk.so"
-            )
-            set_target_properties(${TEST_TARGET} PROPERTIES
-                BUILD_RPATH "${WIDGET_SDK_ROOT}/lib:$ORIGIN"
             )
         endif()
         if (MSVC)
