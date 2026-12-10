@@ -35,7 +35,7 @@ widget_add_plugin(MinimalWidget MinimalWidgetPlugin
 `widget_add_plugin(WIDGET_ID TARGET_NAME ...)` automatically configures:
 - C++20 (`cxx_std_20`), UTF-8 (`/utf-8`), and `/MD` dynamic CRT matching the host;
 - Linking against `WidgetSdk.lib`, `user32`, `gdi32`, and `gdiplus`;
-- Outputting to `widgets/<WIDGET_ID>/` with automatic deployment of `widget.json`, `config.json`, `new-instance.json`, `lang/`, and `schemas/`.
+- Outputting to `widgets/<WIDGET_ID>/` with automatic deployment of `widget.json`, `config.json`, `new.json`, `lang/`, and `schemas/`.
 
 ### `widget.json`
 

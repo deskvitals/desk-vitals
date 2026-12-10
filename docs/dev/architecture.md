@@ -24,7 +24,7 @@ widgets/
     ├── widget.json              # 必需：插件清单（id / entry / multiple 等）
     ├── MyWidget.dll             # 必需：导出的插件动态库
     ├── config.json              # 可选：出厂默认配置（首次加载作为基准值）
-    ├── new-instance.json        # 可选：多实例组件新建实例时的默认字段（由宿主 CreateInstance 写入）
+    ├── new.json                 # 可选：多实例组件新建实例时的默认字段（由宿主 CreateInstance 写入）
     ├── lang/                    # 可选：组件级多语言包（按 <code>.json 加载）
     │   ├── zh-CN.json
     │   └── en-US.json

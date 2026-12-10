@@ -63,11 +63,11 @@ function(widget_add_plugin WIDGET_ID TARGET_NAME)
         )
     endif()
 
-    if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/new-instance.json")
+    if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/new.json")
         add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/new-instance.json"
-                "$<TARGET_FILE_DIR:${TARGET_NAME}>/new-instance.json"
+                "${CMAKE_CURRENT_SOURCE_DIR}/new.json"
+                "$<TARGET_FILE_DIR:${TARGET_NAME}>/new.json"
         )
     endif()
 
