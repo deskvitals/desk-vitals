@@ -26,6 +26,8 @@ public:
 
     static std::wstring FormatBytes(uint64_t bytes);
     static void SplitBytes(uint64_t bytes, std::wstring& outVal, std::wstring& outUnit);
+    static void SplitCapacityPair(double usedGb, double totalGb, double fallbackPct, std::wstring& outVal, std::wstring& outUnit);
+    static std::wstring FormatCapacityPair(double usedGb, double totalGb, double fallbackPct);
     static std::wstring FormatNetSpeed(double bytesPerSec);
     static std::wstring FormatDiskSpeed(double bytesPerSec);
     static std::wstring GetMaxNetSpeedSample();
@@ -36,6 +38,12 @@ public:
     static std::wstring ResolveAppSubDir(const std::wstring& subDirName);
     static bool EqualsIgnoreCase(const std::wstring& a, const std::wstring& b);
     static bool EqualsIgnoreCase(const std::string& a, const std::string& b);
+    static std::string ToLowerAscii(std::string s);
+    static std::wstring TrimWide(const std::wstring& s);
+    static std::wstring ReplaceAll(std::wstring text, const std::wstring& from, const std::wstring& to);
+    static std::string ReplaceAll(std::string text, const std::string& from, const std::string& to);
+    static std::string BytesToHex(const uint8_t* data, size_t len, bool uppercase = false);
+    static bool DecodeBase64(const std::string& input, bool urlSafe, std::vector<uint8_t>& outBytes);
 };
 
 } // namespace Monitor

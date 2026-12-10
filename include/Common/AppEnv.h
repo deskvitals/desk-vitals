@@ -17,6 +17,7 @@ struct WIDGETSDK_API AppEnv {
     static const wchar_t* ConfigDirEnvVar();
 
     static const wchar_t* AutoStartValueName();
+    static const wchar_t* StartupTaskId();
     static const wchar_t* SingleInstanceMutexName();
     static const wchar_t* MsgHostClassName();
     static const wchar_t* MsgHostWindowTitle();

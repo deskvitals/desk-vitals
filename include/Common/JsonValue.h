@@ -1,5 +1,6 @@
 #pragma once
 #include "Common/SdkExport.h"
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
@@ -15,6 +16,7 @@ public:
     static JsonValue MakeNull() { return JsonValue(); }
     static JsonValue MakeBool(bool v);
     static JsonValue MakeInt(int v);
+    static JsonValue MakeInt64(int64_t v);
     static JsonValue MakeDouble(double v);
     static JsonValue MakeString(const std::string& v);
     static JsonValue MakeArray();

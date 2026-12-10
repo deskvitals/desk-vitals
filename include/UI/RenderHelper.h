@@ -2,6 +2,7 @@
 #include "Common/SdkExport.h"
 #include "Graphics/ICanvas.h"
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -63,7 +64,7 @@ public:
         bool hasError,
         Color haloColor = Color(60, 0, 230, 118));
 
-    static const ImageAsset* GetCachedImageAsset(const std::wstring& resolvedPath);
+    static std::shared_ptr<const ImageAsset> GetCachedImageAsset(const std::wstring& resolvedPath);
     static void ClearImageCache();
 
     static void SplitCapacityPair(double usedGb, double totalGb, double fallbackPct, std::wstring& outVal, std::wstring& outUnit);

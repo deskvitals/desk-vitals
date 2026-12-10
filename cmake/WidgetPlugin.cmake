@@ -35,6 +35,9 @@ function(widget_add_plugin WIDGET_ID TARGET_NAME)
     if (MSVC)
         set_property(TARGET ${TARGET_NAME} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
         target_compile_options(${TARGET_NAME} PRIVATE /utf-8 /W3 /permissive- /Zc:preprocessor /GR- /wd4251 /wd4275)
+        if (CMAKE_SIZEOF_VOID_P EQUAL 8 AND NOT CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64|arm64")
+            target_compile_options(${TARGET_NAME} PRIVATE /arch:SSE2)
+        endif()
         target_compile_definitions(${TARGET_NAME} PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
     endif()
 
@@ -71,7 +74,6 @@ function(widget_add_plugin WIDGET_ID TARGET_NAME)
 
     if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/schemas")
         add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${TARGET_NAME}>/schemas"
             COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_FILE_DIR:${TARGET_NAME}>/schemas"
             COMMAND ${CMAKE_COMMAND} -E copy_directory
                 "${CMAKE_CURRENT_SOURCE_DIR}/schemas"
@@ -99,6 +101,9 @@ function(widget_add_plugin WIDGET_ID TARGET_NAME)
         if (MSVC)
             set_property(TARGET ${TEST_TARGET} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
             target_compile_options(${TEST_TARGET} PRIVATE /utf-8 /W3 /permissive- /Zc:preprocessor /GR- /wd4251 /wd4275)
+            if (CMAKE_SIZEOF_VOID_P EQUAL 8 AND NOT CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64|arm64")
+                target_compile_options(${TEST_TARGET} PRIVATE /arch:SSE2)
+            endif()
             target_compile_definitions(${TEST_TARGET} PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
         endif()
         set_target_properties(${TEST_TARGET} PROPERTIES
@@ -106,8 +111,14 @@ function(widget_add_plugin WIDGET_ID TARGET_NAME)
         )
         add_dependencies(${TEST_TARGET} ${TARGET_NAME})
         add_test(NAME ${TEST_TARGET} COMMAND $<TARGET_FILE:${TEST_TARGET}> WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIG>")
-        set_tests_properties(${TEST_TARGET} PROPERTIES
-            ENVIRONMENT "PATH=$<TARGET_FILE_DIR:${TARGET_NAME}>/../..;$ENV{PATH}"
-        )
+        if (WIN32)
+            set_tests_properties(${TEST_TARGET} PROPERTIES
+                ENVIRONMENT "PATH=$<TARGET_FILE_DIR:${TARGET_NAME}>/../..;$ENV{PATH}"
+            )
+        elseif (APPLE)
+            set_tests_properties(${TEST_TARGET} PROPERTIES
+                ENVIRONMENT "DYLD_LIBRARY_PATH=${WIDGET_SDK_ROOT}/lib"
+            )
+        endif()
     endif()
 endfunction()

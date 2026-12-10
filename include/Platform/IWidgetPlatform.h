@@ -8,8 +8,6 @@
 #include <functional>
 #include <memory>
 #include <string>
-#include <utility>
-#include <vector>
 
 namespace Monitor {
 
@@ -23,17 +21,6 @@ enum class CursorShape : uint8_t {
     IBeam   = 2,
 };
 
-enum class MessageDialogButtons : uint8_t {
-    Ok       = 0,
-    OkCancel = 1,
-    YesNo    = 2,
-};
-
-enum class MessageDialogIcon : uint8_t {
-    Info    = 0,
-    Warning = 1,
-};
-
 struct ZonedTime {
     int year = 1970;
     int month = 1;
@@ -42,48 +29,6 @@ struct ZonedTime {
     int hour = 0;
     int minute = 0;
     int second = 0;
-};
-
-struct HttpResponse {
-    bool networkOk = false;
-    int statusCode = 0;
-    int64_t serverDateUtc = 0;
-    std::string body;
-    std::string errorDetail;
-};
-
-struct AppHostConfig {
-    std::wstring singleInstanceKey;
-    std::wstring hostChannelId;
-    std::wstring hostWindowTitle;
-    std::wstring crashLogPath;
-    std::function<void()> onWakeupExisting;
-    std::function<void()> onLayerResetNeeded;
-};
-
-struct LicenseDialogCallbacks {
-    std::wstring dialogTitle;
-    std::wstring purchaseLabel;
-    std::function<std::wstring()> getStatusText;
-    std::function<std::wstring()> getDeviceIdText;
-    std::function<bool()> canDeactivate;
-    std::function<bool(const std::string& rawKey, std::string& outError)> onActivate;
-    std::function<bool(std::string& outError)> onDeactivate;
-    std::function<void()> onBuy;
-};
-
-// 跨平台系统托盘契约（Windows -> Shell_NotifyIconW，macOS -> NSStatusItem）
-class WIDGETSDK_API ITrayIcon {
-public:
-    virtual ~ITrayIcon() = default;
-
-    virtual bool Initialize(
-        const std::wstring& tooltip,
-        const std::function<void(ICanvas&, int sizePx)>& iconPainter,
-        std::function<void()> onMenuRequested,
-        std::function<void()> onDoubleClicked) = 0;
-    virtual void UpdateTooltip(const std::wstring& tooltip) = 0;
-    virtual bool PopupMenu(const MenuNode& root) = 0;
 };
 
 struct MonitorBounds {
@@ -203,47 +148,9 @@ WIDGETSDK_API bool ShouldHideWidgetForFullScreen(NativeWindowHandle widgetHandle
 WIDGETSDK_API bool OpenPathInShell(const std::wstring& path);
 WIDGETSDK_API void TrimProcessWorkingSet();
 
+WIDGETSDK_API bool PostToMainThread(std::function<void()> task);
 WIDGETSDK_API uint64_t ScheduleOneShotTask(uint32_t delayMs, std::function<void()> task);
 WIDGETSDK_API void CancelOneShotTask(uint64_t taskId);
-
-// 宿主机运行时生命周期与主线程调度
-WIDGETSDK_API bool InitAppHost(const AppHostConfig& config);
-WIDGETSDK_API void ShutdownAppHost();
-WIDGETSDK_API bool PostToMainThread(std::function<void()> task);
-WIDGETSDK_API int RunMainLoop();
-WIDGETSDK_API void QuitMainLoop(int exitCode = 0);
-
-// 系统托盘与开机自启 / 应用重启
-WIDGETSDK_API std::unique_ptr<ITrayIcon> CreateTrayIcon();
-WIDGETSDK_API bool IsAutoStartEnabled(const std::wstring& valueName);
-WIDGETSDK_API bool SetAutoStart(const std::wstring& valueName, bool enable);
-WIDGETSDK_API bool RestartApplication();
-
-// 原生提示框、授权弹窗与按需 HTTP 请求
-WIDGETSDK_API bool ShowMessageDialog(
-    const std::wstring& title,
-    const std::wstring& message,
-    MessageDialogButtons buttons = MessageDialogButtons::Ok,
-    MessageDialogIcon icon = MessageDialogIcon::Info);
-WIDGETSDK_API void ShowLicenseActivationDialog(const LicenseDialogCallbacks& callbacks);
-WIDGETSDK_API HttpResponse HttpRequest(
-    const std::string& method,
-    const std::string& url,
-    const std::string& userAgent,
-    const std::string& body = "",
-    const std::vector<std::pair<std::string, std::string>>& headers = {},
-    uint32_t maxBodyBytes = 512 * 1024);
-
-// 硬件指纹、密码学验签与本机受保护存储
-WIDGETSDK_API std::string ComputeSha256Hex(const uint8_t* data, size_t len);
-WIDGETSDK_API std::string ComputeHardwareFingerprintHex();
-WIDGETSDK_API std::string GetHostDeviceName();
-WIDGETSDK_API bool VerifyEcdsaP256Spki(
-    const std::string& messageAscii,
-    const std::string& sigBase64Url,
-    const std::string& spkiPublicKeyBase64);
-WIDGETSDK_API bool WriteProtectedData(const std::wstring& filePath, const std::string& plainBytes);
-WIDGETSDK_API bool ReadProtectedData(const std::wstring& filePath, std::string& outPlainBytes);
 
 // 时区时间解析、短日期格式化与系统工作集内存清理
 WIDGETSDK_API bool ResolveZonedTime(const std::string& tzId, ZonedTime& outTime);

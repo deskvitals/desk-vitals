@@ -4,7 +4,7 @@
 #include "Common/JsonConfig.h"
 #include "Common/SdkExport.h"
 #include "Graphics/LayeredSurface.h"
-#include "Platform/IPlatformHost.h"
+#include "Platform/IWidgetPlatform.h"
 #include "Primitives/IPrimitive.h"
 #include "Primitives/RenderContext.h"
 #include "UI/MenuBuilder.h"
@@ -84,32 +84,28 @@ public:
         CMD_OPACITY_BASE = 30, // 30..40 for 0%..100%
         CMD_RENAME = 86,
         CMD_CONFIG = 87,
-        CMD_NEW_INSTANCE = 88,
         CMD_REFRESH = 89,
         CMD_DELETE_INSTANCE = 91
     };
 
     static int NormalizeOpacityMode(int mode);
-    std::function<void()> OnStateChanged;
 
 protected:
     // 两阶段生命周期挂钩
     virtual InitialRect GetInitialRect(int screenW, int screenH) const;
     virtual void OnInitialized() {}
+    virtual float GetMacScaleBaseline() const { return 0.82f; }
 
     // 组件作用域本地化快捷接口：自动拼接 "<WidgetId>.<key>"
     std::wstring Tr(const std::string& key) const;
 
     std::wstring GetDefaultLabelBase() const;
     virtual void OnBuildCustomSubmenus(MenuBuilder& menu) { (void)menu; }
-    virtual bool ShouldShowWindowAppearanceMenu() const { return true; }
     virtual void OnRefresh() {}
     virtual void OnVisibilityChanged(bool visible) { (void)visible; }
 
     // 数据源按需字段订阅挂钩
     std::string GetSubscriberKey() const { return GetWidgetId() + "/" + GetInstanceId(); }
-    std::wstring GetUniqueFileStem() const;
-    std::wstring FormatDuplicateLabel(const std::wstring& baseLabel) const;
     void SyncDatasetSubscriptions();
     virtual void OnSyncDatasetSubscriptions(IDatasetManager& dm, const std::string& subscriberKey) {
         (void)dm;
@@ -117,7 +113,6 @@ protected:
     }
 
     // 子类专属配置持久化挂钩
-    virtual std::string GetConfigSchemaName() const { return "widget-base.schema.json"; }
     std::string ResolveConfigSchemaUri() const;
     virtual void OnLoadCustomConfig(const JsonConfig& cfg) { (void)cfg; }
     virtual void OnSaveCustomConfig(JsonConfig& cfg) const { (void)cfg; }
@@ -126,17 +121,24 @@ protected:
     void SaveWidgetConfig() const;
     std::wstring GetDefaultConfigPath() const;
     std::wstring GetOwnConfigPath() const;
+    std::wstring ResolveAssetPath(const std::wstring& assetPath) const;
 
     bool HasCustomLayout() const { return m_customLayout != nullptr; }
     virtual bool IsWindowShownAllowed() const { return IsVisible() && !m_isAutoHiddenForFullScreen; }
     bool ShouldSkipRender() const { return !m_window || !m_window->IsValid() || !IsWindowShownAllowed(); }
+    virtual void OnPopulateRenderContext(RenderContext& ctx) { (void)ctx; }
     void UpdateCustomLayout();
     bool RenderCustomLayout();
+
+    // 统一缩放辅助：字号使用 GetEffectiveScale()，几何坐标/边距/命中区统一使用 GetUiScale()
+    float GetEffectiveScale() const;
+    float GetUiScale() const;
 
     // 平台无关初始位置、背景渲染、离屏帧与矢量图标工具
     void EnsureInitialPosition(int width, int height, int defaultX, int defaultY, bool configLoaded);
     ICanvas& GetMeasureCanvas();
     ICanvas* BeginLayeredFrame(int targetW, int targetH, int& outRenderW, int& outRenderH);
+    ICanvas* BeginLayeredFrameImmediate(int targetW, int targetH, int& outRenderW, int& outRenderH, PointI* outAnchoredDstPos = nullptr);
     bool CommitLayeredFrame(const PointI* pDstPos = nullptr);
     void DrawWidgetBackground(
         ICanvas& canvas,
@@ -184,8 +186,6 @@ protected:
     virtual void OnWidgetClick(PointI clientPt) { (void)clientPt; }
     virtual void OnTimer(uint32_t timerId) { (void)timerId; }
     virtual void OnPositionChanged(int x, int y);
-    virtual void OnDragMoved(int x, int y) { (void)x; (void)y; }
-    virtual void OnDragEnded(int x, int y) { (void)x; (void)y; }
     virtual void ShowContextMenu(PointI screenPt);
 
     // 通用轻量 60fps 帧动画驱动（Timer 9002）
@@ -201,9 +201,9 @@ protected:
 
     bool CreateWidgetWindow(const std::wstring& title, int x, int y, int w, int h);
     bool RecreateLostWindow();
+    void RecreateWindowForLayerChange(int width, int height);
     void ApplyWindowLayerInternal(int layer);
     void ApplyClickThroughInternal(bool enable);
-    void CheckDesktopHostHealth();
 
     // IWidgetWindowHost 接口实现
     bool IsShownAllowed() const override { return IsWindowShownAllowed(); }
@@ -218,7 +218,7 @@ protected:
     void OnWindowPointerUp(PointI clientPt, bool isRight) override;
     void OnWindowCaptureLost() override;
     void OnWindowPositionChanged(int screenX, int screenY) override { OnPositionChanged(screenX, screenY); }
-    void OnWindowDragEnded(int screenX, int screenY) override { OnDragEnded(screenX, screenY); }
+    void OnWindowDragEnded(int /*screenX*/, int /*screenY*/) override {}
     void OnWindowTimer(uint32_t timerId) override;
     void OnWindowContextMenu(PointI screenPt) override { ShowContextMenu(screenPt); }
     void OnWindowLayerRedrawNeeded() override;
@@ -271,6 +271,8 @@ protected:
     PointI m_pressWinPos{};
 
 private:
+    struct Impl;
+    std::unique_ptr<Impl> m_impl;
     static constexpr uint32_t kSizeAnimTimerId = 9001;
     static constexpr uint32_t kChildAnimTimerId = 9002;
 };

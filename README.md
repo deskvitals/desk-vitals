@@ -21,11 +21,11 @@
 ## 核心特性
 
 - **原生极致轻量，告别冗余驻留开销**
-  纯 Win32 API + GDI+ 分层窗口实现（壁纸层按需加载 DirectComposition），无 Electron / WebView 运行时负担，日常常驻物理内存极低。
+  Windows 端采用纯 Win32 API + GDI+ 分层窗口（壁纸层按需加载 DirectComposition），macOS 端采用原生 AppKit + CoreGraphics，无 Electron / WebView 运行时负担，日常常驻物理内存极低。
 - **按需采集（`MetricField` 订阅调度）**
   每个组件仅向数据源申报当前展示的指标字段；隐藏组件或取消勾选某个子维度（如关闭 FPS 或 Top 5 进程监控）时，后台对应采集器立即停用。
-- **本机监控 + 多台 Linux SSH 远端主机**
-  内置 Windows 本机采集器，同时支持挂载多个 `Linux (SSH)` 远端主机数据源，支持自定义采样周期、独立启用/禁用开关与一键刷新。
+- **本机监控 + 多台 Linux / macOS SSH 远端主机**
+  内置 Windows / macOS 本机采集器，同时支持挂载多个 `Linux (SSH)` / `macOS (SSH)` 远端主机数据源，支持自定义采样周期、独立启用/禁用开关与一键刷新。
 - **六大内置桌面组件（支持多实例、任意拖拽、样式裁剪与自定义 JSON 布局）**
   - **状态（Status）**：提供默认 HUD 条、极简科技单行（Tech）、进度条卡片（Card）三种样式，支持 GPU / FPS / CPU / 内存 / 磁盘 / 网速子维度按需开关；
   - **流量（Traffic）**：本机或远端实时上下行速率、会话累计流量与 Top 5 进程带宽排行（支持单实例独立清零会话基线）；
@@ -53,13 +53,16 @@
 ```text
 desk-vitals/
 ├── include/                    # WidgetSdk 公开 C++20 头文件（BaseWidget / Primitives / UI / Datasets）
-├── lib/WidgetSdk.lib           # MSVC x64 Release 导入库（运行时由 DeskVitals 同级 WidgetSdk.dll 提供）
+├── lib/
+│   ├── WidgetSdk.lib           # Windows MSVC x64 Release 导入库（运行时由同级 WidgetSdk.dll 提供）
+│   └── libWidgetSdk.dylib      # macOS Universal (arm64 + x86_64) 动态库
 ├── cmake/WidgetPlugin.cmake    # 插件 CMake helper（widget_add_plugin）
 ├── examples/                   # 官方开源桌面组件示例源码（MinimalWidget）
 ├── widgets/                    # 社区共建桌面组件目录（待提交）
 ├── docs/
-│   ├── index.md                # 中文文档总入口（guide/ + dev/）
-│   └── en/                     # English Documentation（guide/ + dev/）
+│   ├── index.md                # 简体中文文档总入口（guide/ + dev/）
+│   ├── en/                     # English Documentation
+│   └── {zh-TW,ja,ko,de,es,pt-BR,ru}/  # 其余 7 种语言完整文档
 ├── CMakeLists.txt              # 一键构建全部开源组件的根 CMake 入口
 └── LICENSE                     # MIT License（适用于本公开仓库内容）
 ```
@@ -68,14 +71,23 @@ desk-vitals/
 
 ## 第三方插件开发快速开始
 
-环境要求：Windows 10/11、CMake ≥ 3.20、Visual Studio 2022+（x64 C++20 工具链）。
+环境要求：
+- **Windows**：Windows 10/11、CMake ≥ 3.20、Visual Studio 2022+（x64 C++20 工具链）
+- **macOS**：macOS 13+、CMake ≥ 3.20、Xcode Command Line Tools（Clang C++20）
 
 ```powershell
+# Windows (x64)
 cmake -B build -A x64
 cmake --build build --config Release
 ```
 
-构建完成后，将 `build/Release/widgets/Minimal/` 目录整体拷贝到已安装的 `DeskVitals.exe` 同级 `widgets/` 目录下并重启客户端，即可加载示例桌面组件。
+```bash
+# macOS
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+```
+
+构建完成后，将产物目录 `Minimal/` 整体拷贝到客户端的 `widgets/` 目录（Windows：`DeskVitals.exe` 同级 `widgets/`；macOS：`DeskVitals.app/Contents/PlugIns/widgets/`）并重启客户端，即可加载示例桌面组件。
 
 更多接入细节与文档请查阅：
 - [官方文档总导航](./docs/index.md)

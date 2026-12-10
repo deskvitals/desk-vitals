@@ -1,7 +1,7 @@
 #pragma once
 #include "Common/Platform.h"
 #include "Common/SdkExport.h"
-#include "Core/ScreenDetector.h"
+#include "Platform/ScreenDetector.h"
 #include "Graphics/ICanvas.h"
 #include "UI/MenuTree.h"
 #include <string>

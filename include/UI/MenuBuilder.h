@@ -12,7 +12,6 @@ enum class MenuTarget {
     Root = 0,
     Layer,
     Opacity,
-    Scale,
     More
 };
 
