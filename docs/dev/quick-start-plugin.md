@@ -35,7 +35,7 @@ widget_add_plugin(MinimalWidget MinimalWidgetPlugin
 `widget_add_plugin(WIDGET_ID TARGET_NAME ...)` 会自动配置：
 - C++20（`cxx_std_20`）、UTF-8（`/utf-8`）及与宿主一致的 `/MD` 动态运行时；
 - 链接 `WidgetSdk.lib`、`user32`、`gdi32`、`gdiplus`；
-- 将产物输出至 `widgets/<WIDGET_ID>/`，并自动复制 `widget.json`、`config.json`、`lang/` 与 `schemas/`。
+- 将产物输出至 `widgets/<WIDGET_ID>/`，并自动复制 `widget.json`、`config.json`、`new-instance.json`、`lang/` 与 `schemas/`。
 
 ### `widget.json`
 

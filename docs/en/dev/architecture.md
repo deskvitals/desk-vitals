@@ -24,6 +24,7 @@ widgets/
     ├── widget.json              # Required: plugin manifest (id / entry / multiple, etc.)
     ├── MyWidget.dll             # Required: compiled plugin DLL
     ├── config.json              # Optional: factory default configuration
+    ├── new-instance.json        # Optional: default fields for newly created instances (applied by host CreateInstance)
     ├── lang/                    # Optional: per-widget translations (<code>.json)
     │   ├── zh-CN.json
     │   └── en-US.json

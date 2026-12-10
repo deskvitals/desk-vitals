@@ -63,6 +63,14 @@ function(widget_add_plugin WIDGET_ID TARGET_NAME)
         )
     endif()
 
+    if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/new-instance.json")
+        add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/new-instance.json"
+                "$<TARGET_FILE_DIR:${TARGET_NAME}>/new-instance.json"
+        )
+    endif()
+
     if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/lang")
         add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${TARGET_NAME}>/lang"
