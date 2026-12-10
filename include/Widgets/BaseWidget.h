@@ -130,7 +130,8 @@ protected:
     void UpdateCustomLayout();
     bool RenderCustomLayout();
 
-    // 统一缩放辅助：字号使用 GetEffectiveScale()，几何坐标/边距/命中区统一使用 GetUiScale()
+    // 缩放辅助：GetEffectiveScale() 返回应用平台基准后的逻辑缩放（不含 Windows DPI 倍率），
+    // GetUiScale() 返回 GetEffectiveScale() * GetDpiScale()（仅用于按 96-DPI 基准建模的组件/弹窗）
     float GetEffectiveScale() const;
     float GetUiScale() const;
 
@@ -138,7 +139,8 @@ protected:
     void EnsureInitialPosition(int width, int height, int defaultX, int defaultY, bool configLoaded);
     ICanvas& GetMeasureCanvas();
     ICanvas* BeginLayeredFrame(int targetW, int targetH, int& outRenderW, int& outRenderH);
-    ICanvas* BeginLayeredFrameImmediate(int targetW, int targetH, int& outRenderW, int& outRenderH, PointI* outAnchoredDstPos = nullptr);
+    ICanvas* BeginLayeredFrameImmediate(int targetW, int targetH, int& outRenderW, int& outRenderH,
+        PointI* outAnchoredDstPos = nullptr, bool* outHasAnchoredDstPos = nullptr);
     bool CommitLayeredFrame(const PointI* pDstPos = nullptr);
     void DrawWidgetBackground(
         ICanvas& canvas,
