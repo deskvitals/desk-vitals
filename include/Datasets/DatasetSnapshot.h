@@ -64,7 +64,8 @@ struct DatasetSnapshot {
     int gameFps = 0;
     double frametimeMs = 0.0;
 
-    // GPU 指标（可选）
+    // GPU 指标（可选；gpuUnavailable 仅在本机无可用 GPU 传感器时为 true，UI 显示 "-"）
+    bool gpuUnavailable = false;
     float gpuUtilization = 0.0f;
     float gpuTemperature = 0.0f;
     uint32_t gpuClockMhz = 0;
