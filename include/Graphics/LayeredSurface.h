@@ -2,8 +2,10 @@
 #include "Common/Platform.h"
 #include "Common/SdkExport.h"
 #include "Graphics/ICanvas.h"
+#include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace Monitor {
 
@@ -15,6 +17,7 @@ public:
     virtual ICanvas& GetMeasureCanvas() = 0;
     virtual ICanvas* BeginFrame(int width, int height) = 0;
     virtual bool Commit(NativeWindowHandle windowHandle, const PointI* dstPos = nullptr) = 0;
+    virtual bool CopyPixelsBgra(int& outWidth, int& outHeight, std::vector<uint8_t>& outBgra) const = 0;
     virtual void Release() = 0;
 };
 
@@ -30,6 +33,7 @@ public:
     ICanvas& GetMeasureCanvas();
     ICanvas* BeginFrame(int width, int height);
     bool Commit(NativeWindowHandle windowHandle, const PointI* dstPos = nullptr);
+    bool CopyPixelsBgra(int& outWidth, int& outHeight, std::vector<uint8_t>& outBgra) const;
     void Release();
 
 private:

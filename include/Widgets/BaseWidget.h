@@ -74,6 +74,9 @@ public:
     // 平台无关菜单树与自绘菜单弹出
     MenuNode CreateMenuTree() override;
     virtual void OpenConfigFile();
+    bool ExportToPngFile(const std::wstring& filePath);
+    bool CopySnapshotToClipboard();
+    void PromptExportPng();
 
     enum CommonMenuOffset {
         CMD_VISIBLE = 1,
@@ -85,7 +88,9 @@ public:
         CMD_RENAME = 86,
         CMD_CONFIG = 87,
         CMD_REFRESH = 89,
-        CMD_DELETE_INSTANCE = 91
+        CMD_DELETE_INSTANCE = 91,
+        CMD_EXPORT_PNG = 92,
+        CMD_EXPORT_CLIPBOARD = 93
     };
 
     static int NormalizeOpacityMode(int mode);

@@ -128,6 +128,8 @@ WIDGETSDK_API std::unique_ptr<ITooltipWindow> CreateTooltipWindow();
 WIDGETSDK_API ICanvas& GetSharedMeasureCanvas();
 WIDGETSDK_API std::unique_ptr<ImageAsset> LoadImageAssetFromFile(const std::wstring& resolvedPath);
 WIDGETSDK_API bool SaveRgbaToPng(const std::wstring& path, int width, int height, const uint8_t* bgraPixels);
+WIDGETSDK_API bool CopyRgbaToClipboard(int width, int height, const uint8_t* bgraPixels);
+WIDGETSDK_API bool PromptSavePngPath(NativeWindowHandle owner, const std::wstring& defaultFileName, std::wstring& outPath);
 
 WIDGETSDK_API RectI GetPrimaryScreenBounds();
 WIDGETSDK_API bool IsRectOnAnyMonitor(const RectI& rect);
