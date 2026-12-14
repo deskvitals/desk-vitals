@@ -1,31 +1,31 @@
 # Documentação do DeskVitals
 
-> Monitor de área de trabalho nativo em Win32 / C++20 leve para hardware, rede e servidores remotos, com extensões dinâmicas de plugins e layouts declarativos em JSON.
+> Painel de monitoramento nativo e leve em C++20 multiplataforma (Windows 10/11 e macOS 13+) para hardware, rede, disco e servidores remotos, com suporte a plugins dinâmicos e layouts declarativos de primitivas.
 
 **Idioma / Language**: [简体中文](../index.md) · [繁體中文](../zh-TW/index.md) · [English](../en/index.md) · [日本語](../ja/index.md) · [한국어](../ko/index.md) · [Deutsch](../de/index.md) · [Español](../es/index.md) · Português · [Русский](../ru/index.md)
 
 ## Principais destaques
 
-- **Pegada nativa ultraleve**: Construído diretamente sobre a API Win32 e janelas em camadas GDI+ (com DirectComposition sob demanda para a camada de papel de parede), mantendo o uso de memória física em repouso em torno de 1–2 MB.
-- **Telemetria sob demanda**: Cada widget informa apenas os campos que está exibindo no momento (máscara de bits `MetricField`). Coletores e fluxos SSH são suspensos ou desconectados automaticamente quando não há assinantes ativos.
-- **Orquestração híbrida multifonte**: Já vem com a fonte de telemetria local do Windows integrada e permite adicionar quantos fluxos SSH remotos do Linux (`linux.ssh`) você precisar.
-- **Ecossistema modular de plugins**: Inclui os widgets integrados `Status`, `Traffic`, `Disk`, `Table` e `Booster`, além de um kit de desenvolvimento C++20 independente (`WidgetSdk`).
-- **9 idiomas integrados e JSON Schemas**: Inclui pacotes de localização em `zh-CN`, `zh-TW`, `en-US`, `ja-JP`, `ko-KR`, `ru-RU`, `de-DE`, `es-ES` e `pt-BR`, além de IntelliSense `$schema` para editores.
+- **Leveza nativa e baixíssimo uso de memória**: No Windows, construído sobre Win32 API + janelas em camadas GDI+ (carregando DirectComposition sob demanda); no macOS, baseado em AppKit + CoreGraphics nativos. Utiliza EMI nativo para coletar a potência da CPU (zero residência de `pdh.dll`) e estratégia estritamente mutuamente exclusiva entre `NvAPI` e `NVML` da NVIDIA, mantendo a memória física residente padrão extremamente baixa.
+- **Telemetria sob demanda e suporte a hardware multifabricante**: Todos os widgets informam às fontes de dados os campos atualmente exibidos (máscara de bits `MetricField`), suspendendo ou desconectando automaticamente coletores sem assinantes ativos. Suporta placas de vídeo NVIDIA / AMD / Intel, FPS em jogos via ETW leve no próprio processo e temperatura de CPU com dupla estratégia no Windows (ACPI sem driver + PawnIO opcional na versão de distribuição direta).
+- **Orquestração híbrida multifonte (`libssh2` integrado)**: Inclui fontes de dados locais do Windows / macOS integradas e permite adicionar quantas fontes de streaming SSH remotas de Linux / macOS desejar via `libssh2` no próprio processo (zero subprocessos externos `ssh.exe`).
+- **Seis widgets integrados e ecossistema independente de plugins**: Inclui seis widgets integrados — `Status`, `Traffic`, `Disk`, `Table`, `Booster` e `Clock` (todos com exportação em um clique para PNG / área de transferência) — e disponibiliza o kit de desenvolvimento multiplataforma independente `WidgetSdk` em C++20.
+- **Multilíngue pronto para uso e JSON Schema**: Suporte integrado para 9 idiomas (简体中文, 繁體中文, English, 日本語, 한국어, Русский, Deutsch, Español e Português) e dicas de validação com JSON Schema local.
 
 ---
 
-## Índice da documentação
+## Navegação da documentação
 
-### Guia do usuário
+### Guia do usuário (User Guide)
 
-- [Início rápido](./guide/quick-start.md) — Requisitos do sistema, menu da bandeja, primeira execução e controles do dia a dia
-- [Widgets integrados](./guide/widgets.md) — Status, Traffic, Disk, Tabela geral, Memory Booster, camadas de janela e aparência
-- [Gerenciamento de conjuntos de dados](./guide/datasets.md) — Coletor local do Windows, configuração remota de Linux SSH, intervalos de coleta e solução de problemas
-- [Configuração e personalização](./guide/configuration.md) — Estrutura do diretório de configuração, unidades globais, JSON Schema IntelliSense e `Layout` personalizado
+- [Início rápido](./guide/quick-start.md) — Requisitos do sistema, estrutura do menu da bandeja, primeira execução, exportação de captura de tela e operações diárias
+- [Widgets integrados](./guide/widgets.md) — Os seis widgets (Status, Traffic, Disk, Table, Booster e Clock), dicas de sensores desabilitados e comportamento de camadas
+- [Gerenciamento de conjuntos de dados](./guide/datasets.md) — Estratégia de telemetria de hardware local (incluindo temperatura de CPU e PawnIO opcional), acesso remoto Linux / macOS SSH e solução de problemas
+- [Configuração e personalização avançada](./guide/configuration.md) — Diretório de configuração multiplataforma, logs diários com retenção de 30 dias, sistema global de unidades, IntelliSense de JSON Schema e `Layout` personalizado
 
-### Guia para desenvolvedores de plugins
+### Guia para desenvolvedores de plugins (Plugin Developer Guide)
 
-- [Arquitetura e visão geral do SDK](./dev/architecture.md) — Design em camadas, descoberta de plugins, ciclo de vida e contrato C-ABI
-- [Início rápido de plugins](./dev/quick-start-plugin.md) — Crie, compile e depure sua primeira DLL de plugin com `WidgetPlugin.cmake`
+- [Arquitetura e visão geral do SDK](./dev/architecture.md) — Camadas do projeto, descoberta de plugins, ciclo de vida e contrato C-ABI
+- [Início rápido de plugins](./dev/quick-start-plugin.md) — Crie, compile e depure sua primeira DLL de plugin usando `WidgetPlugin.cmake`
 - [Referência da API do WidgetSdk](./dev/api-reference.md) — Referência de `BaseWidget`, `IWidgetHost`, `IDatasetManager`, `MenuBuilder` e `I18n`
-- [Especificação de layout declarativo](./dev/declarative-layout.md) — Sintaxe JSON de primitivas sem código e vínculos de métricas do `RenderContext`
+- [Especificação de layout declarativo](./dev/declarative-layout.md) — Sintaxe JSON de primitivas sem compilação e vínculos de métricas do `RenderContext`

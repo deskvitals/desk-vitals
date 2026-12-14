@@ -1,63 +1,66 @@
 # Konfiguration & erweiterte Anpassung
 
-## 1. Aufbau des Konfigurationsverzeichnisses
+## 1. Speicherort der Konfigurationsdateien
 
-Standardmäßig werden Benutzerkonfigurationen im Windows Roaming-AppData-Verzeichnis gespeichert:
+Standardmäßig werden Benutzerdaten dauerhaft im systemeigenen Konfigurationsverzeichnis gespeichert (unter Windows `%APPDATA%\DeskVitals\`, unter macOS `~/Library/Application Support/DeskVitals/`):
 
 ```text
 %APPDATA%\DeskVitals\
-├── app.json                    # Globale Konfiguration (ConfigVersion, Autostart, Sprache, Einheiten usw.)
-├── backups\                    # Automatische Schnappschüsse vor Konfigurationsschema-Migrationen
-├── datasets\                   # Konfigurationsdateien der Datenquellen
-│   ├── windows_local_1.json
-│   └── linux_ssh_*.json
-├── widgets\                    # Instanzspezifische Widget-Konfigurationen und eigene Assets
+├── app.json                    # Globale Konfiguration (ConfigVersion, Autostart, Sprache, Einheitenstil usw.)
+├── backups\                    # Automatische Schnappschüsse vor Konfigurationsversions-Upgrades
+├── datasets\                   # Verzeichnis der Datenquellen-Konfigurationen
+│   ├── windows_local_1.json    # Unter macOS: macos_local_1.json
+│   ├── linux_ssh_*.json
+│   └── macos_ssh_*.json
+├── widgets\                    # Instanzspezifische Widget-Konfigurationen und eigene Ressourcen
 │   ├── Status_1.json
 │   ├── Traffic_1.json
 │   ├── Disk_1.json
-│   └── Table_1.json
-└── log\                        # Laufzeitprotokolle (app.log) und Absturzberichte (crash.log)
+│   ├── Table_1.json
+│   ├── Booster_1.json
+│   └── Clock_1.json
+└── log\                        # Täglich rotierte Laufzeitprotokolle (app-YYYY-MM-DD.log, 30 Tage Aufbewahrung) & Absturzberichte (crash.log)
 ```
 
 > [!TIP]
-> Für portable Setups oder die Trennung mehrerer Profile setzen Sie vor dem Start von DeskVitals die Umgebungsvariable `DESKVITALS_CONFIG_DIR` auf ein beliebiges Verzeichnis. Alle Konfigurations-, Datenquellen-, Widget- und Protokolldateien werden dann aus diesem Pfad gelesen und dorthin geschrieben.
+> Für portable Installationen oder die Trennung mehrerer Umgebungen können Sie vor dem Start die Umgebungsvariable `DESKVITALS_CONFIG_DIR` auf ein beliebiges Verzeichnis setzen. Das Programm liest und schreibt dann `app.json`, `datasets/`, `widgets/` und `log/` vollständig über dieses Verzeichnis.
 
 ---
 
-## 2. Globales Einheitensystem (Tray -> Settings -> Units)
+## 2. Globales Einheitensystem (Tray -> Einstellungen -> Einheiten)
 
-DeskVitals bietet zwei Formatierungsstile sowie einen unabhängigen Schalter für Bits pro Sekunde:
+Um sowohl ruhige Lesbarkeit als auch professionelle Genauigkeit zu bieten, stehen zwei Darstellungsstufen sowie ein unabhängiger Schalter für Netzwerkgeschwindigkeiten zur Verfügung:
 
-- **Compact (Standard)**: Ultrakurzes, platzsparendes Format (z. B. `1.2M/s`, `850K`).
-- **Standard**: Vollständiges Byte-Einheitenformat (z. B. `1.2 MB/s`, `850 KB`).
-- **Network Speed in Bits (Unabhängiges Kontrollkästchen)**: Schaltet **nur Netzwerkgeschwindigkeiten** auf ISP-übliche Bitraten (`Mbps` / `Kbps`) um, während Datenträgerdurchsatz und kumulierter Datenverkehr in Byte-Einheiten bleiben.
+- **Kompakt (Standardstil)**: Kurzes, platzsparendes Format (z. B. `1.2M/s`, `850K`).
+- **Standard**: Vollständige Standard-Byte-Einheiten (z. B. `1.2 MB/s`, `850 KB`).
+- **Bit-Netzwerkgeschwindigkeit (unabhängiges Kontrollkästchen)**: Schaltet bei Aktivierung **nur die Netzwerkgeschwindigkeit** auf die bei Internetanbietern übliche Bitrate (`Mbps` / `Kbps`) um, während Datenträger-Lese-/Schreibraten und kumulierte Datenvolumen weiterhin im Byte-Format bleiben.
 
 ---
 
 ## 3. Mehrsprachige Unterstützung
 
-Enthält **9 vollständige UI- und Schema-Gebietsschemata**, die live über Tray **Settings -> Language** umgeschaltet werden können:
+Aktuell sind **9 UI- und Schema-Sprachen** integriert und lassen sich über Tray **Einstellungen -> Sprache** sofort umschalten:
 
-- Vereinfachtes Chinesisch (`zh-CN`)
-- Traditionelles Chinesisch (`zh-TW`)
-- Englisch (`en-US`)
-- Japanisch (`ja-JP`)
-- Koreanisch (`ko-KR`)
-- Russisch (`ru-RU`)
+- 简体中文 (`zh-CN`)
+- 繁體中文 (`zh-TW`)
+- English (`en-US`)
+- 日本語 (`ja-JP`)
+- 한국어 (`ko-KR`)
+- Русский (`ru-RU`)
 - Deutsch (`de-DE`)
-- Spanisch (`es-ES`)
-- Portugiesisch (`pt-BR`)
+- Español (`es-ES`)
+- Português (`pt-BR`)
 
-Beim Umschalten der Sprache werden sofort alle Menüs, gerenderten Kopfzeilen und die in JSON-Konfigurationsdateien gespeicherten `$schema`-URIs aktualisiert.
+Beim Sprachwechsel werden Widget-Menüs, gerenderte Tabellenköpfe sowie der beim Speichern automatisch geschriebene `$schema`-Pfad synchron auf die gewählte Sprache umgestellt.
 
 ---
 
 ## 4. JSON Schema IntelliSense & benutzerdefiniertes Styling
 
-Immer wenn Sie **Config** bei einem Widget oder einer Datenquelle öffnen, schreibt DeskVitals die lokalisierte `$schema`-URI an den Anfang der JSON-Datei. Beim Öffnen in VS Code oder modernen Editoren stehen Autovervollständigung, Enum-Hinweise und Feldbeschreibungen zur Verfügung.
+Beim Öffnen von **Mehr -> Konfiguration** im Widget-Kontextmenü wird in der ersten Zeile der Datei automatisch das passende lokale `$schema` verknüpft (z. B. `schemas/de-DE.schema.json` oder `widget-base.schema.json`). In modernen Editoren wie VS Code stehen damit sofort Enum-Vorschläge, Typvalidierung und lokalisierte Feldbeschreibungen zur Verfügung.
 
-Wichtige erweiterte Anpassungsoptionen:
+Zu den gängigen erweiterten Anpassungsmöglichkeiten gehören:
 
-- **Verankerung an Bildschirmrändern**: Verwenden Sie `Left` / `Right` und `Top` / `Bottom` (in logischen 96-DPI-Pixeln) statt fester `PosX` / `PosY`, damit Widgets bei sich ändernder Textbreite sauber verankert bleiben.
+- **Verankerung an Bildschirmrändern**: Verwenden Sie `Left` / `Right` sowie `Top` / `Bottom` (in logischen 96-DPI-Pixeln) anstelle fester `PosX` / `PosY`-Werte. Ändert sich die Widget-Breite dynamisch, bleibt die gewählte Ankerkante stabil am Rand ohne zu wandern.
 - **Benutzerdefiniertes Hintergrundbild**: Konfigurieren Sie `BackgroundImage` (absoluter Pfad oder relativ zu `widgets/` bzw. dem Plugin-Verzeichnis), `BackgroundImageMode` (`cover` / `contain` / `stretch` / `center`) und `BackgroundImageOpacity`.
-- **Benutzerdefinierter deklarativer `Layout`-Baum**: Fügen Sie `"Layout": { ... }` im JSON hinzu, um das Zeichenlayout ohne C++-Code zu überschreiben. Siehe [Spezifikation für deklarative Layouts](../dev/declarative-layout.md).
+- **Benutzerdefinierter deklarativer `Layout`-Primitivbaum**: Fügen Sie `"Layout": { ... }` zur Konfiguration hinzu, um das Zeichenlayout vollständig per JSON zu übernehmen; Einzelheiten finden Sie in der [Spezifikation für deklarative Layouts](../dev/declarative-layout.md).

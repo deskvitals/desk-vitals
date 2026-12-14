@@ -1,62 +1,62 @@
 # WidgetSdk API リファレンス
 
-ネイティブプラグイン開発で使用する主要な C++ インターフェースとヘルパーの概要です（完全な定義は `include/` 内の各ヘッダーを参照してください）。
+このドキュメントでは、ネイティブ C++ プラグイン開発時によく使用する SDK インターフェースと制約をまとめています（完全な定義は `include/` 配下の各ヘッダーファイルを参照してください）。
 
 ---
 
 ## 1. `Monitor::BaseWidget`（`Widgets/BaseWidget.h`）
 
-すべてのネイティブプラグインで推奨される基底クラスです。
+すべてのプラグインで直接継承することを推奨する基底クラスです。
 
-### ライフサイクルと描画フック
-
-| メソッド | 説明 |
-| :--- | :--- |
-| `void Redraw() override` | **必須**。`ShouldSkipRender()` でガードした上で、`BeginLayeredFrame()` と `CommitLayeredFrame()` の間で描画を行います |
-| `void OnInitialized() override` | 設定が読み込まれ、Win32/DComp ウィンドウが作成された直後に呼び出されます |
-| `void OnRefresh() override` | ユーザーが **更新** をクリックし、JSON 設定が再読み込みされた後に呼び出されます |
-| `void OnDatasetUpdated(const std::string& datasetId) override` | いずれかのデータセットが更新された際にメイン UI スレッドで呼び出されます。`Redraw()` を呼ぶ前に対象 `datasetId` でフィルタリングしてください |
-| `void OnHostStateChanged() override` | グローバル言語、単位スタイル、または利用可能なデータセットが変更されたときに発火します |
-| `InitialRect GetInitialRect(int screenW, int screenH) const override` | 設定に座標情報が存在しない場合のフォールバックウィンドウ原点とサイズを返します |
-
-### 設定の永続化とオンデマンドサブスクリプション
+### 主なライフサイクルと描画フック（オーバーライド）
 
 | メソッド | 説明 |
 | :--- | :--- |
-| `void OnLoadCustomConfig(const JsonConfig& cfg) override` | デフォルト `config.json` とユーザー設定 JSON を読み込んだ後に呼び出され、カスタムキーを読み取ります |
-| `void OnSaveCustomConfig(JsonConfig& cfg) const override` | `SaveWidgetConfig()` 内で呼び出され、カスタムキーをシリアライズします |
-| `std::string GetConfigSchemaName() const override` | プラグインローカルの `schemas/` が存在しない場合のフォールバック用グローバル Schema ファイル名（デフォルト `"widget-base.schema.json"`） |
-| `void OnSyncDatasetSubscriptions(IDatasetManager& dm, const std::string& subscriberKey) override` | `SyncDatasetSubscriptions()` から呼び出されます。`dm.UpdateSubscription(...)` 経由で必要な `MetricField` ビットマスクを申告します |
+| `void Redraw() override` | **必須実装**。冒頭で `ShouldSkipRender()` を呼び出して非表示状態をスキップした上で、`BeginLayeredFrame()` -> 描画 -> `CommitLayeredFrame()` の流れで透過レイヤードフレームまたは DirectComposition サーフェスをコミットします |
+| `void OnInitialized() override` | `Initialize` で設定読み込みとウィンドウ作成が完了した直後に呼ばれます |
+| `void OnRefresh() override` | ユーザーがメニューの「更新」をクリックし、JSON 設定が再読み込みされた後に呼ばれます |
+| `void OnDatasetUpdated(const std::string& datasetId) override` | いずれかのデータセットが更新された際にホストのメインスレッドから呼ばれます。ウィジェット側で自身が監視する `datasetId` と一致するか確認してから再描画してください |
+| `void OnHostStateChanged() override` | 言語、グローバル単位、またはデータセットの追加・削除・変更が行われた際に発火します |
+| `InitialRect GetInitialRect(int screenW, int screenH) const override` | 明示的な座標やアンカー設定が存在しない場合のデフォルトウィンドウ位置とサイズを返します |
 
-### メニュー拡張、アイコン、ローカライズ
+### 設定の永続化とオンデマンド購読
 
-- **`void OnBuildCustomSubmenus(MenuBuilder& menu) override`**：Win32 コマンド ID を手動管理することなく、コンテキストメニューおよびトレイメニューにラジオ選択肢、チェックボックス、サブメニュー、ラムダ式を注入します。
-- **`bool DrawMenuIcon(Gdiplus::Graphics& g, float sizePx) const override`**：`true` を返して `sizePx × sizePx` のベクターアイコンを描画すると、プラグイングループ専用のトレイアイコンが表示されます。
-- **`std::wstring Tr(const std::string& key) const`**：プラグインの `lang/<code>.json` から `<WidgetId>.<key>` を解決します。
+| メソッド | 説明 |
+| :--- | :--- |
+| `void OnLoadCustomConfig(const JsonConfig& cfg) override` | デフォルトの `config.json` とユーザー設定 JSON を読み込んだ後に順次呼ばれ、カスタムフィールドを読み取ります |
+| `void OnSaveCustomConfig(JsonConfig& cfg) const override` | `SaveWidgetConfig()` でファイルへ書き戻す際に呼ばれ、カスタムフィールドを保存します |
+| `std::string GetConfigSchemaName() const override` | プラグインローカルの `schemas/` が存在しない場合にフォールバックする共通 Schema ファイル名（デフォルト `"widget-base.schema.json"`） |
+| `void OnSyncDatasetSubscriptions(IDatasetManager& dm, const std::string& subscriberKey) override` | ウィジェットの有効化・更新・設定変更時に `SyncDatasetSubscriptions()` から呼ばれます。ここで `dm.UpdateSubscription(...)` を呼び出して現在必要な `MetricField` ビットマスクを申告します |
 
-### 描画ヘルパー
+### メニュー拡張、アイコン、多言語
 
-- **`BeginLayeredFrame(int targetW, int targetH, int& outRenderW, int& outRenderH)`**：滑らかなサイズ補間を処理し、ダブルバッファリングされた GDI+ `Graphics*` コンテキストを開始します。
-- **`DrawWidgetBackground(...)`**：角丸カードのグラデーション、枠線、`OpacityMode`、`BackgroundImage` を描画します。
-- **`CommitLayeredFrame(const POINT* pDstPos = nullptr)`**：DirectComposition（`WS_CHILD` 壁紙レイヤー）または `UpdateLayeredWindow`（`WS_POPUP`）へ自動的にコミットします。
+- **`void OnBuildCustomSubmenus(MenuBuilder& menu) override`**：`MenuBuilder` を用いてウィジェットの右クリックメニューやトレイサブメニューへラジオ項目、チェックボックス、サブメニュー、コールバックを注入できます。Win32 コマンド ID を手書きする必要はありません。
+- **`bool DrawMenuIcon(Gdiplus::Graphics& g, float sizePx) const override`**：`true` を返して `sizePx × sizePx` のベクターアイコンを描画すると、トレイのトップレベルメニューにウィジェット専用アイコンが表示されます。
+- **`std::wstring Tr(const std::string& key) const`**：`<WidgetId>.<key>` を自動連結し、プラグイン自身の `lang/<code>.json` から翻訳テキストを検索します。
+
+### 描画ヘルパーメソッド
+
+- **`BeginLayeredFrame(int targetW, int targetH, int& outRenderW, int& outRenderH)`**：滑らかなサイズ補間を自動同期し、ダブルバッファリングされた GDI+ 描画コンテキスト（ClearType 文字アンチエイリアス有効）を開始します。
+- **`DrawWidgetBackground(...)`**：背景グラデーション、角丸枠線、`OpacityMode` 透明度、および `BackgroundImage` を一括処理します。
+- **`CommitLayeredFrame(const POINT* pDstPos = nullptr)`**：現在の `WS_CHILD`（壁紙層 DComp）または `WS_POPUP`（`UpdateLayeredWindow`）に応じてフレーム出力先を自動振り分けしてコミットします。
 
 ---
 
 ## 2. `Monitor::IDatasetManager`（`Datasets/IDatasetManager.h`）
 
-`m_host->GetDatasetManager()` から取得します：
+`m_host->GetDatasetManager()` からホストのデータセットマネージャーを取得します：
 
-- `std::vector<DatasetDescriptor> ListDatasets() const`：ローカルおよびリモートデータセットを列挙します（`id`、`type`、`displayName`、`builtIn`、`enabled`、`configured`、`connected`、`active`、`intervalMs` など）。
-- `bool FindDescriptor(const std::string& datasetId, DatasetDescriptor& outDesc) const`：単一データセットのメタデータを取得します。
-- `std::shared_ptr<const DatasetSnapshot> GetSnapshot(const std::string& datasetId) const`：最新のイミュータブルなメトリクススナップショットを読み取ります。
-- `void UpdateSubscription(const std::string& subscriberKey, const std::string& datasetId, uint32_t fieldsMask)`：必要な `MetricField` フラグを宣言します（`fieldsMask == 0` でサブスクライブ解除）。
-- `void ClearSubscriber(const std::string& subscriberKey)`：このサブスクライバーが保持するすべてのサブスクリプションを解除します。
+- `std::vector<DatasetDescriptor> ListDatasets() const`：ローカルおよびすべてのリモートデータセットの概要（`id`、`type`、`displayName`、`configured`、`connected`、`active`、`intervalMs` など）を列挙します。
+- `bool FindDescriptor(const std::string& datasetId, DatasetDescriptor& outDesc) const`：指定したデータセットのメタ情報を検索します。
+- `std::shared_ptr<const DatasetSnapshot> GetSnapshot(const std::string& datasetId) const`：最新の読み取り専用メトリクススナップショットを取得します。
+- `void UpdateSubscription(const std::string& subscriberKey, const std::string& datasetId, uint32_t fieldsMask)`：現在購読するフィールドの和集合を宣言します。`fieldsMask == 0` はそのソースへのバインド解除と同等です。
+- `void ClearSubscriber(const std::string& subscriberKey)`：このウィジェットがすべてのソース上に持つ購読を一括解除します。
 
 ---
 
 ## 3. `Monitor::DatasetSnapshot` と `MetricField`（`Datasets/DatasetSnapshot.h`）
 
-### `MetricField` ビットマスク
+### `MetricField` オンデマンドビットマスク
 
 ```cpp
 MetricField::None        // 0
@@ -69,22 +69,23 @@ MetricField::Fps         // 1 << 5
 MetricField::ProcessNet  // 1 << 6
 MetricField::DiskIo      // 1 << 7
 MetricField::ProcessDisk // 1 << 8
+MetricField::GpuPower    // 1 << 9（Gpu とは独立。メモリ常駐を防ぐためオンデマンドで NVML へ切り替える用途）
 MetricField::Core        // Cpu | Ram | Disk | Net
 MetricField::All
 ```
 
-### スナップショットフィールド概要
+### `DatasetSnapshot` 主なフィールド概要
 
-- **状態と機能**：`datasetId`、`enabled`、`configured`、`connected`、`hasData`、`supportedFields`（`snap.Supports(MetricField::Gpu)` で確認）、`errorMessage`、`timestampTicks`。
-- **CPU**：`cpuPercent`、`cpuTemperature`、`cpuClockMhz`、`cpuPowerWatts`。
-- **RAM / ディスク**：`ramPercent`、`ramUsedGb`、`ramTotalGb`、`diskPercent`、`diskUsedGb`、`diskTotalGb`、`diskReadBps`、`diskWriteBps`、`sessionDiskReadBytes`、`sessionDiskWriteBytes`、`topDiskProcesses`（`std::vector<ProcessDiskItem>`）。
-- **GPU / FPS**：`gpuUtilization`、`gpuTemperature`、`gpuClockMhz`、`gpuPowerWatts`、`gpuVramUsedMb`、`gpuVramTotalMb`、`isFullScreenForeground`、`isFocusForeground`、`isGameForeground`、`gameProcessName`、`gameFps`、`frametimeMs`。
+- **状態とサポート機能**：`datasetId`、`configured`、`connected`、`hasData`、`supportedFields`（`snap.Supports(MetricField::Gpu)` で判定可能）、`errorMessage`、`timestampTicks`。
+- **CPU**：`cpuPercent`、`cpuTemperature`、`cpuTempUnavailableReason`（`CpuTempUnavailableReason`：`None` / `NoSensor` / `NeedPawnIo` / `NeedAdmin` / `DriverUnavailable`）、`cpuClockMhz`、`cpuPowerWatts`、`cpuPowerUnavailable`。
+- **RAM / ディスク**：`ramPercent`、`ramUsedGb`、`ramTotalGb`、`diskPercent`、`diskUsedGb`、`diskTotalGb`、`diskReadBps`、`diskWriteBps`、`sessionDiskReadBytes`、`sessionDiskWriteBytes`、`procDiskRequiresRoot`、`diskVolumes`、`topDiskProcesses`（`std::vector<ProcessDiskItem>`）。
+- **GPU / FPS**：`gpuUnavailable`、`gpuUtilization`、`gpuTemperature`、`gpuClockMhz`、`gpuPowerWatts`、`gpuVramUsedMb`、`gpuVramTotalMb`、`isFullScreenForeground`、`isFocusForeground`、`isGameForeground`、`gameProcessName`、`gameFps`、`frametimeMs`。
 - **ネットワークとプロセス別通信量**：`netDownBps`、`netUpBps`、`sessionTotalInBytes`、`sessionTotalOutBytes`、`topProcesses`（`std::vector<ProcessNetworkItem>`）。
 
 ---
 
-## 4. その他の便利なユーティリティ
+## 4. その他の主なユーティリティクラス
 
-- **`Monitor::IWidgetHost`**（`Widgets/IWidgetHost.h`）：`ExecuteHostCommand("telemetry.reset_session")` / `"telemetry.reset_disk_session"`、`CreateWidgetInstance` / `RemoveWidgetInstance`、`GetWidgetMenuLabelOrdinal`、`NotifyWidgetStateChanged`、および `RequestMemoryTrim` を提供します。
+- **`Monitor::IWidgetHost`**（`Widgets/IWidgetHost.h`）：`ExecuteHostCommand("telemetry.reset_session")` / `ExecuteHostCommand("telemetry.reset_disk_session")`、`CreateWidgetInstance` / `RemoveWidgetInstance`、`GetWidgetMenuLabelOrdinal`（同名ウィジェットへ安定した連番を付与）、`NotifyWidgetStateChanged`、`RequestMemoryTrim` をサポートします。
 - **`Monitor::RenderHelper`**（`UI/RenderHelper.h`）：`GetCachedFont`、`GetCachedImage`、`ClearImageCache`、`ResolveLoadColor`、`SplitCapacityPair`、`FormatCapacityPair`、`DrawCardBackground`、`CreateRoundedRectanglePath` を提供します。
-- **`Monitor::StringUtil`**（`Common/StringUtil.h`）：`Utf8ToWide` / `WideToUtf8`、`FormatNetSpeed` / `FormatDiskSpeed` / `FormatTrafficVolume`（グローバルのコンパクト / 標準 / ビット設定を反映）、`FormatTimeSpan` を提供します。
+- **`Monitor::StringUtil`**（`Common/StringUtil.h`）：`Utf8ToWide` / `WideToUtf8`、`FormatNetSpeed` / `FormatDiskSpeed` / `FormatTrafficVolume`（グローバルのコンパクト / 標準 / ビット単位速度設定に自動追従）、`FormatTimeSpan` を提供します。

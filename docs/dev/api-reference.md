@@ -69,6 +69,7 @@ MetricField::Fps        // 1 << 5
 MetricField::ProcessNet  // 1 << 6
 MetricField::DiskIo      // 1 << 7
 MetricField::ProcessDisk // 1 << 8
+MetricField::GpuPower    // 1 << 9（独立于 Gpu，用于按需切换 NVML 防内存常驻）
 MetricField::Core        // Cpu | Ram | Disk | Net
 MetricField::All
 ```
@@ -76,9 +77,9 @@ MetricField::All
 ### `DatasetSnapshot` 常用字段摘要
 
 - **状态与支持能力**：`datasetId`、`configured`、`connected`、`hasData`、`supportedFields`（可用 `snap.Supports(MetricField::Gpu)` 判断）、`errorMessage`、`timestampTicks`。
-- **CPU**：`cpuPercent`、`cpuTemperature`、`cpuClockMhz`、`cpuPowerWatts`。
-- **RAM / 磁盘**：`ramPercent`、`ramUsedGb`、`ramTotalGb`、`diskPercent`、`diskUsedGb`、`diskTotalGb`、`diskReadBps`、`diskWriteBps`、`sessionDiskReadBytes`、`sessionDiskWriteBytes`、`topDiskProcesses`（`std::vector<ProcessDiskItem>`）。
-- **GPU / FPS**：`gpuUtilization`、`gpuTemperature`、`gpuClockMhz`、`gpuPowerWatts`、`gpuVramUsedMb`、`gpuVramTotalMb`、`isFullScreenForeground`、`isFocusForeground`、`isGameForeground`、`gameProcessName`、`gameFps`、`frametimeMs`。
+- **CPU**：`cpuPercent`、`cpuTemperature`、`cpuTempUnavailableReason`（`CpuTempUnavailableReason`：`None` / `NoSensor` / `NeedPawnIo` / `NeedAdmin` / `DriverUnavailable`）、`cpuClockMhz`、`cpuPowerWatts`、`cpuPowerUnavailable`。
+- **RAM / 磁盘**：`ramPercent`、`ramUsedGb`、`ramTotalGb`、`diskPercent`、`diskUsedGb`、`diskTotalGb`、`diskReadBps`、`diskWriteBps`、`sessionDiskReadBytes`、`sessionDiskWriteBytes`、`procDiskRequiresRoot`、`diskVolumes`、`topDiskProcesses`（`std::vector<ProcessDiskItem>`）。
+- **GPU / FPS**：`gpuUnavailable`、`gpuUtilization`、`gpuTemperature`、`gpuClockMhz`、`gpuPowerWatts`、`gpuVramUsedMb`、`gpuVramTotalMb`、`isFullScreenForeground`、`isFocusForeground`、`isGameForeground`、`gameProcessName`、`gameFps`、`frametimeMs`。
 - **网络与进程流量**：`netDownBps`、`netUpBps`、`sessionTotalInBytes`、`sessionTotalOutBytes`、`topProcesses`（`std::vector<ProcessNetworkItem>`）。
 
 ---

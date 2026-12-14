@@ -1,63 +1,66 @@
 # Configuración y personalización avanzada
 
-## 1. Estructura del directorio de configuración
+## 1. Ubicación de los archivos de configuración
 
-De forma predeterminada, las configuraciones de usuario se almacenan en AppData itinerante de Windows:
+De forma predeterminada, los datos del usuario se almacenan de manera persistente en el directorio de configuración del sistema (`%APPDATA%\DeskVitals\` en Windows y `~/Library/Application Support/DeskVitals/` en macOS):
 
 ```text
 %APPDATA%\DeskVitals\
-├── app.json                    # Configuración global (ConfigVersion, autoarranque, idioma, unidades, etc.)
-├── backups\                    # Instantáneas automáticas guardadas antes de migraciones de esquema de configuración
-├── datasets\                   # Archivos de configuración de conjuntos de datos
-│   ├── windows_local_1.json
-│   └── linux_ssh_*.json
+├── app.json                    # Configuración global (ConfigVersion, inicio automático, idioma, estilo de unidades, etc.)
+├── backups\                    # Copias de seguridad automáticas guardadas antes de actualizar la versión de configuración
+├── datasets\                   # Directorio de archivos de configuración de conjuntos de datos
+│   ├── windows_local_1.json    # En macOS: macos_local_1.json
+│   ├── linux_ssh_*.json
+│   └── macos_ssh_*.json
 ├── widgets\                    # Configuraciones por instancia de widget y recursos personalizados
 │   ├── Status_1.json
 │   ├── Traffic_1.json
 │   ├── Disk_1.json
-│   └── Table_1.json
-└── log\                        # Registros de ejecución (app.log) e informes de fallos (crash.log)
+│   ├── Table_1.json
+│   ├── Booster_1.json
+│   └── Clock_1.json
+└── log\                        # Registros diarios de ejecución (app-YYYY-MM-DD.log, retención automática de 30 días) e informes de fallos (crash.log)
 ```
 
 > [!TIP]
-> Para configuraciones portables o aislamiento de múltiples perfiles, establece la variable de entorno `DESKVITALS_CONFIG_DIR` en cualquier directorio antes de iniciar DeskVitals. Todos los archivos de configuración, conjuntos de datos, widgets y registros se leerán y escribirán desde esa ruta.
+> Para instalaciones portables o aislamiento de múltiples entornos, define la variable de entorno `DESKVITALS_CONFIG_DIR` apuntando a cualquier directorio personalizado antes de iniciar la aplicación; el programa leerá y escribirá `app.json`, `datasets/`, `widgets/` y `log/` exclusivamente en ese directorio.
 
 ---
 
-## 2. Sistema global de unidades (Bandeja -> Settings -> Units)
+## 2. Reglas globales de unidades (Bandeja -> Ajustes -> Unidades)
 
-DeskVitals ofrece dos estilos de formato además de un interruptor independiente de bits por segundo:
+Para combinar una lectura limpia con precisión profesional, las unidades globales ofrecen dos niveles de formato más un interruptor independiente para la velocidad de red:
 
-- **Compact (predeterminado)**: Formato ultracorto de bajo consumo visual (por ejemplo, `1.2M/s`, `850K`).
-- **Standard**: Formato completo con unidad de bytes (por ejemplo, `1.2 MB/s`, `850 KB`).
-- **Velocidad de red en bits (casilla independiente)**: Cambia **únicamente las velocidades de red** a tasas de bits estilo ISP (`Mbps` / `Kbps`), mientras que el rendimiento del disco y el tráfico acumulado permanecen en unidades de bytes.
+- **Compacto (estilo predeterminado)**: Formato breve y de mínimo espacio visual (por ejemplo, `1.2M/s`, `850K`).
+- **Estándar**: Unidades completas estándar en bytes (por ejemplo, `1.2 MB/s`, `850 KB`).
+- **Velocidad de red en bits (casilla independiente)**: Al activarla, cambia únicamente la **velocidad de red** a tasas de bits habituales de operadores (`Mbps` / `Kbps`), mientras que la velocidad de lectura/escritura de disco y el volumen acumulado de tráfico conservan el formato en bytes.
 
 ---
 
 ## 3. Soporte multiidioma
 
-Incluye **9 configuraciones regionales completas de interfaz y esquema**, intercambiables en vivo desde la bandeja **Settings -> Language**:
+Actualmente incluye **9 idiomas integrados para la interfaz y los Schema**, intercambiables al instante desde Bandeja **Ajustes -> Idioma**:
 
-- Chino simplificado (`zh-CN`)
-- Chino tradicional (`zh-TW`)
-- Inglés (`en-US`)
-- Japonés (`ja-JP`)
-- Coreano (`ko-KR`)
-- Ruso (`ru-RU`)
-- Alemán (`de-DE`)
+- 简体中文 (`zh-CN`)
+- 繁體中文 (`zh-TW`)
+- English (`en-US`)
+- 日本語 (`ja-JP`)
+- 한국어 (`ko-KR`)
+- Русский (`ru-RU`)
+- Deutsch (`de-DE`)
 - Español (`es-ES`)
-- Portugués (`pt-BR`)
+- Português (`pt-BR`)
 
-Cambiar de idioma actualiza inmediatamente todos los menús, los encabezados renderizados y las URI de `$schema` guardadas en los archivos de configuración JSON.
+Al cambiar de idioma, los menús de los widgets, los encabezados renderizados y la ruta `$schema` que se escribe automáticamente al guardar la configuración se actualizan de forma sincronizada al idioma seleccionado.
 
 ---
 
-## 4. JSON Schema IntelliSense y estilo personalizado
+## 4. JSON Schema IntelliSense y apariencia personalizada
 
-Cada vez que abres **Config** en un widget o conjunto de datos, DeskVitals escribe la URI `$schema` localizada al principio del archivo JSON. Al abrirlo en VS Code o editores modernos se habilita el autocompletado, las sugerencias de enumeraciones y las descripciones de campos.
+Al abrir **Más -> Configuración** desde el menú contextual de un widget, la primera línea del archivo se vincula automáticamente al `$schema` local correspondiente (como `schemas/es-ES.schema.json` o `widget-base.schema.json`). Al abrirlo en editores modernos como VS Code obtendrás sugerencias de valores enumerados, validación de tipos y descripciones localizadas de los campos.
 
-Opciones clave de personalización avanzada:
+Entre las capacidades habituales de personalización avanzada destacan:
 
-- **Anclaje a los bordes de la pantalla**: Usa `Left` / `Right` y `Top` / `Bottom` (en píxeles lógicos de 96 DPI) en lugar de coordenadas fijas `PosX` / `PosY` para que los widgets sigan anclados limpiamente aunque cambie el ancho del texto.
-- **Imagen de fondo personalizada**: Configura `BackgroundImage` (ruta absoluta o relativa a `widgets/` o al directorio del plugin), `BackgroundImageMode` (`cover` / `contain` / `stretch` / `center`) y `BackgroundImageOpacity`.
-- **Árbol declarativo personalizado `Layout`**: Agrega `"Layout": { ... }` en JSON para sobrescribir el diseño de dibujo sin escribir C++. Consulta la [Especificación de diseño declarativo](../dev/declarative-layout.md).
+- **Anclaje a los bordes de la pantalla**: Utiliza `Left` / `Right` y `Top` / `Bottom` (en píxeles lógicos de 96 DPI) en lugar de `PosX` / `PosY` fijos. Cuando el contenido del widget se ensanche o estreche dinámicamente, el borde anclado permanecerá firme sin desplazarse.
+- **Imagen de fondo personalizada**: Configura `BackgroundImage` (admite ruta absoluta o relativa a `widgets/` o al directorio del plugin), `BackgroundImageMode` (`cover` / `contain` / `stretch` / `center`) y `BackgroundImageOpacity`.
+- **Árbol declarativo personalizado `Layout`**: Añade `"Layout": { ... }` en la configuración para controlar el diseño de dibujo del widget mediante JSON puro; consulta los detalles en la [Especificación de diseño declarativo](../dev/declarative-layout.md).

@@ -42,9 +42,19 @@ namespace MetricField {
     constexpr uint32_t ProcessNet  = 1u << 6;
     constexpr uint32_t DiskIo      = 1u << 7;
     constexpr uint32_t ProcessDisk = 1u << 8;
+    constexpr uint32_t GpuPower    = 1u << 9;
     constexpr uint32_t Core        = Cpu | Ram | Disk | Net;
-    constexpr uint32_t All         = Cpu | Ram | Disk | Net | Gpu | Fps | ProcessNet | DiskIo | ProcessDisk;
+    constexpr uint32_t All         = Cpu | Ram | Disk | Net | Gpu | GpuPower | Fps | ProcessNet | DiskIo | ProcessDisk;
 }
+
+// CPU 温度传感器不可用原因（供 UI 禁用对应菜单项并向用户展示精准原因）
+enum class CpuTempUnavailableReason : uint8_t {
+    None = 0,          // 可用或尚未判定
+    NoSensor,          // 硬件/固件未暴露免驱温度传感器（或当前平台不支持）
+    NeedPawnIo,        // Windows 直发版：主板无免驱 ACPI 热区且未安装可选 PawnIO 驱动
+    NeedAdmin,         // Windows 直发版：已安装 PawnIO 驱动但需管理员权限访问设备
+    DriverUnavailable, // Windows 直发版：PawnIO 驱动/签名字节码异常或未返回有效传感器数据
+};
 
 // 数据源统一只读指标快照（核心字段全平台通用，GPU/FPS/进程流量按 supportedFields 可选提供）
 struct DatasetSnapshot {
@@ -76,8 +86,10 @@ struct DatasetSnapshot {
     // CPU 指标
     double cpuPercent = 0.0;
     float cpuTemperature = 0.0f;
+    CpuTempUnavailableReason cpuTempUnavailableReason = CpuTempUnavailableReason::None;
     uint32_t cpuClockMhz = 0;
     float cpuPowerWatts = 0.0f;
+    bool cpuPowerUnavailable = false;
 
     // 内存指标
     double ramPercent = 0.0;
