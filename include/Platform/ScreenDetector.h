@@ -3,6 +3,7 @@
 #include "Common/SdkExport.h"
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace Monitor {
 
@@ -12,6 +13,16 @@ enum class ScreenSceneMode {
     Normal = 1,  // 普通窗口使用中
     Focus = 2,   // 进入全屏/专注模式 (如浏览器 F11、全屏视频、PPT 等)
     Gaming = 3   // 进入全屏游戏模式 (属于全屏态且命中游戏识别规则)
+};
+
+// 全屏游戏结构化多信号判定输入（由平台层采集 OS 通知态、窗口类与已加载模块，彻底告别穷举进程白名单）
+struct WIDGETSDK_API FullscreenGameSignals {
+    bool isExclusiveD3dFullscreen = false;
+    bool isPresentationMode = false;
+    bool moduleProbeAccessDenied = false;
+    std::string windowClass;
+    std::string processName;
+    std::vector<std::string> loadedModules;
 };
 
 struct WIDGETSDK_API ScreenState {
@@ -51,8 +62,11 @@ public:
     // 判断指定组件窗口在当前场景下是否应自动隐藏 (同屏全屏避让)
     static bool ShouldHideWidget(NativeWindowHandle widgetHandle, const ScreenState& state);
 
-    // 非游戏类应用全屏白名单 (由各平台全屏检测调用)
+    // 非游戏类应用全屏兜底判断 (macOS 与极少数纯视频播放器/浏览器兜底)
     static bool IsNonGameFullScreenApp(const std::string& processName);
+
+    // 基于 OS 全屏态、窗口类名与进程已加载运行时模块的多信号全屏游戏分类器（纯函数，便于单测验证）
+    static bool ClassifyFullscreenGame(const FullscreenGameSignals& signals);
 };
 
 } // namespace Monitor

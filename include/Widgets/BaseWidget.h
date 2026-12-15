@@ -74,7 +74,7 @@ public:
     // 平台无关菜单树与自绘菜单弹出
     MenuNode CreateMenuTree() override;
     virtual void OpenConfigFile();
-    bool ExportToPngFile(const std::wstring& filePath);
+    bool ExportToPngFile(const std::wstring& filePath) override;
     bool CopySnapshotToClipboard();
     void PromptExportPng();
 
@@ -131,6 +131,36 @@ protected:
     bool HasCustomLayout() const { return m_customLayout != nullptr; }
     virtual bool IsWindowShownAllowed() const { return IsVisible() && !m_isAutoHiddenForFullScreen; }
     bool ShouldSkipRender() const { return !m_window || !m_window->IsValid() || !IsWindowShownAllowed(); }
+
+    // 轻量 64 位 FNV-1a 脏帧签名构造器（零堆分配，用于组件跳过未变化帧的无效 GDI+/UpdateLayeredWindow 重绘）
+    class FrameSignatureBuilder {
+    public:
+        void MixU64(uint64_t v) {
+            m_hash ^= v;
+            m_hash *= 1099511628211ULL;
+        }
+        void MixInt(int64_t v) { MixU64(static_cast<uint64_t>(v)); }
+        void MixBool(bool v) { MixU64(v ? 1ULL : 0ULL); }
+        void MixDouble(double v, double scale = 1.0) {
+            MixInt(static_cast<int64_t>(v * scale + (v >= 0.0 ? 0.5 : -0.5)));
+        }
+        void MixString(const std::string& s) {
+            MixU64(static_cast<uint64_t>(s.size()));
+            for (unsigned char c : s) MixU64(c);
+        }
+        void MixWString(const std::wstring& s) {
+            MixU64(static_cast<uint64_t>(s.size()));
+            for (wchar_t c : s) MixU64(static_cast<uint64_t>(c));
+        }
+        uint64_t Finish() const { return m_hash; }
+    private:
+        uint64_t m_hash = 14695981039346656037ULL;
+    };
+
+    void InvalidateFrameSignature();
+    bool ShouldSkipUnchangedFrame(uint64_t contentHash);
+    uint64_t GetSkippedFrameCount() const;
+
     virtual void OnPopulateRenderContext(RenderContext& ctx) { (void)ctx; }
     void UpdateCustomLayout();
     bool RenderCustomLayout();
